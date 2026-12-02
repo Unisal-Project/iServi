@@ -28,6 +28,7 @@ Abra `http://localhost:5173`. A API atende em `http://localhost:3333/api/v1`. Se
 | `npm run lint` | Verifica o frontend com Oxlint |
 | `npm run lint:backend` | Verifica a tipagem dos testes e a formatação do backend |
 | `npm test` | Executa as suítes convencionais de backend e frontend |
+| `npm run ponte` | Inicia a ponte da impressora térmica (veja abaixo) |
 
 Para integração com MariaDB, execute após o setup:
 
@@ -38,3 +39,27 @@ npm run db:test:down
 ```
 
 O [guia de testes](docs/testing/integration-tests.md) descreve o banco isolado e o CI. Para arquitetura, regras de negócio, permissões e publicação, consulte o [índice da documentação](docs/README.md).
+
+## Impressora térmica
+
+O painel imprime a **comanda** da cozinha (botão **Imprimir** do pedido) e a **conta** do cliente (botão **Imprimir conta**) em uma Epson TM-T20 ou compatível.
+
+| O quê | Onde configurar |
+| --- | --- |
+| Destino da conta | `.env` → `PRINTER_HOST` e `PRINTER_PORT` (padrão `9100`) |
+| Largura do papel | `.env` → `PRINTER_COLUMNS` (`48` = 80 mm, `32` = 58 mm) |
+| Destino da comanda | `.env` → `VITE_PRINT_URL` (vazio = IP do painel, porta `9101`) |
+| Impressora usada pela ponte | `PRINTER_NAME` ao rodar `npm run ponte` (veja com `lpstat -p`) |
+| Wi-Fi, pinos e baud do ESP32 | `hardware/esp32-impressora/config.h` (copie do `config.h.example`) |
+
+**Impressora USB no computador.** Com a impressora instalada no CUPS, inicie a ponte e deixe o terminal aberto:
+
+```bash
+PRINTER_NAME=TM-T20 npm run ponte
+```
+
+Com o backend em Docker no mesmo computador, use `PRINTER_HOST=host.docker.internal` e abra o painel pelo IP da máquina (por exemplo, `http://192.168.0.13:5173`), igual ao `FRONTEND_URL`.
+
+**Impressora ligada a um ESP32.** Grave o firmware de [hardware/esp32-impressora](hardware/esp32-impressora/) e use o IP do ESP32 em `PRINTER_HOST`. Nesse modo só a conta sai pelo ESP32: a comanda continua precisando da ponte.
+
+Sem `PRINTER_HOST`, o botão **Imprimir conta** responde que a impressora não está configurada. Detalhes, testes e o ambiente de demonstração (`admin@admin.com` / `1234`) estão em [impressão de comanda e conta](docs/deployment/impressao.md).
