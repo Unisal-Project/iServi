@@ -3,6 +3,7 @@ node_modules/
 
 # Build output
 dist/
+uploads/
 
 # Logs
 logs/
@@ -14,7 +15,6 @@ pnpm-debug.log*
 # Environment files
 .env
 .env.*
-!.env.example
 *.local
 
 # Prisma generated client

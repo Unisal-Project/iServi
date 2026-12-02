@@ -27,14 +27,16 @@ lerna-debug.log*
 # ─────────────────────────────────────────
 .env
 .env.*
-!.env.example
+!/.env.example
+production.env
 *.local
+.cloudflared/
 
 # ─────────────────────────────────────────
 #  Vite / bundler cache
 # ─────────────────────────────────────────
 .vite/
-frontend/app/.vite/
+frontend/.vite/
 
 # ─────────────────────────────────────────
 #  Docker local data
@@ -63,5 +65,27 @@ Thumbs.db
 # ─────────────────────────────────────────
 .agents/
 .claude/
+.maestri/
 .windsurf/
+.cursor/
+.codex/
+.gemini/
+.opencode/
+.github/copilot-instructions.md
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
 skills-lock.json
+# Planos, specs e briefings gerados por agentes de IA
+docs/superpowers/
+docs/maestri-briefing-*.md
+
+# Archives / backups
+*.tar.gz
+
+# Credenciais do firmware do ESP32
+hardware/**/config.h
+
+# Saída da impressora simulada do demo
+demo/out/

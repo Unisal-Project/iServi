@@ -1,0 +1,22 @@
+// Copie para config.h (ignorado pelo git) e preencha.
+#pragma once
+
+#define WIFI_NOME  "NOME_DA_REDE_2_4GHZ"
+#define WIFI_SENHA "SENHA_DA_REDE"
+
+// IP fixo recomendado: o backend aponta para ele em PRINTER_HOST.
+// Reserve o IP do ESP32 no roteador (reserva DHCP) ou defina USAR_IP_FIXO.
+// #define USAR_IP_FIXO
+// #define IP_ESP     192, 168, 10, 50
+// #define IP_GATEWAY 192, 168, 10, 1
+// #define IP_MASCARA 255, 255, 255, 0
+
+// Porta TCP "raw" onde o backend entrega os bytes ESC/POS.
+#define PORTA_TCP 9100
+
+// UART ligada ao conversor RS232 da impressora (mesmos pinos do código do curso).
+#define PIN_TX_IMPRESSORA 26   // vai ao RX da impressora
+#define PIN_RX_IMPRESSORA 27   // vem do TX da impressora
+// O código original do curso usava 38800 (parece erro de digitação de 38400).
+// Confira o baud no autoteste da impressora (segure FEED ao ligar).
+#define BAUD_IMPRESSORA 38400

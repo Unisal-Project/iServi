@@ -1,29 +1,18 @@
-import { fastify } from "fastify";
-import { swaggerPlugin } from "./plugins/swagger";
-import { authPlugin } from "./plugins/auth";
-import { corsPlugin } from "./plugins/cors";
+import { buildApp } from "./app.js";
+import { env } from "./config/env.js";
 
+export async function startServer() {
+  const app = await buildApp();
 
-const app = fastify();
-
-//plugins
-app.register(swaggerPlugin);
-app.register(authPlugin);
-app.register(corsPlugin);
-
-//routers
-app.register(async (instance) => {
-
-//coloca sua rota aqui
-
-}, { prefix: "/api/v1" });
-
-export const startServer = async () => {
   try {
-    app.listen({ port: 3333, host: "0.0.0.0" });
+    await app.listen({
+      port: env.PORT,
+      host: "0.0.0.0",
+    });
   } catch (error) {
-    console.error("Error starting server:", error);
+    app.log.error(error, "Error starting server");
+    process.exitCode = 1;
   }
-};
+}
 
-startServer();
+await startServer();

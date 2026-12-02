@@ -1,41 +1,11 @@
-# Backend — OrderFlow API
+# Backend do iServi
 
-API REST desenvolvida com **Fastify** e **Prisma ORM**, conectada ao MariaDB via Docker Compose.
+API Fastify disponível sob `/api/v1`. A autorização distingue `PLATFORM_ADMIN`, `ADMIN` e `EMPLOYEE`. Execute os scripts na raiz do monorepo.
 
-## Stack
+| Comando | Uso |
+| --- | --- |
+| `npm run dev:backend` | Inicia a API com recarga de código |
+| `npm run build:backend` | Compila em `backend/dist` |
+| `npm run start:backend` | Executa a versão compilada |
 
-- [Fastify](https://fastify.dev/) — framework HTTP rápido para Node.js
-- [Prisma](https://www.prisma.io/) — ORM e migrations
-- [MariaDB](https://mariadb.org/) — banco de dados relacional
-- TypeScript
-
-## Estrutura
-
-```text
-backend/
-├── prisma/          # Schema e migrations do Prisma
-├── src/             # Código-fonte da API
-│   ├── generated/   # Client gerado pelo Prisma (ignorado pelo git)
-│   └── ...
-├── .env.example     # Variáveis de ambiente de exemplo
-├── tsconfig.json
-└── package.json
-```
-
-## Configuração
-
-Copie o arquivo de ambiente e ajuste as variáveis:
-
-```bash
-cp .env.example .env
-```
-
-## Scripts
-
-| Comando               | Descrição                          |
-|-----------------------|------------------------------------|
-| `npm run dev`         | Inicia o servidor em modo dev      |
-| `npm run build`       | Compila o TypeScript               |
-| `npm run start`       | Inicia a versão compilada          |
-
-> Para subir o banco e gerar o client do Prisma, use os scripts globais do monorepo na raiz do projeto.
+Consulte a [arquitetura](../docs/architecture/overview.md), a [referência de autenticação e permissões](../docs/backend/authentication.md) e a [configuração de desenvolvimento](../docs/deployment/development.md).
