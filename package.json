@@ -43,7 +43,8 @@
     "staging:logs": "docker compose -p iservi-staging --env-file .env -f docker-compose.production.yml -f docker-compose.staging.yml --profile tunnel logs -f",
     "staging:ps": "docker compose -p iservi-staging --env-file .env -f docker-compose.production.yml -f docker-compose.staging.yml --profile tunnel ps",
     "staging:config": "docker compose -p iservi-staging --env-file .env -f docker-compose.production.yml -f docker-compose.staging.yml --profile tunnel config --quiet",
-    "staging:tunnel": "docker compose -p iservi-staging --env-file .env -f docker-compose.production.yml -f docker-compose.staging.yml up -d cloudflared"
+    "staging:tunnel": "docker compose -p iservi-staging --env-file .env -f docker-compose.production.yml -f docker-compose.staging.yml up -d cloudflared",
+    "ponte": "tsx tools/ponte-impressora/ponte-impressora.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.3.0",

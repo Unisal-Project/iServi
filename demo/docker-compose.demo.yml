@@ -1,7 +1,10 @@
 # Ambiente de DEMONSTRAÇÃO (só teste local; não use em produção).
 #   docker compose -f demo/docker-compose.demo.yml up --build -d
-#   node demo/seed-orders.mjs        # cria pedidos de teste
-# Login: admin@admin.com / admin. Tickets da impressora simulada: demo/out/.
+#   npm run ponte                    # no host: ponte da impressora (CUPS)
+#   node demo/popular.mjs            # histórico, pedidos e mesas de teste
+# Login: admin@admin.com / 1234.
+# Sem impressora: DEMO_PRINTER_HOST=printer-sim e --profile simulador
+# (tickets em demo/out/).
 name: iservi-demo
 
 services:
@@ -28,6 +31,7 @@ services:
 
   # Faz o papel do ESP32 + impressora: recebe os bytes ESC/POS na 9100.
   printer-sim:
+    profiles: ["simulador"]
     image: node:22-alpine
     working_dir: /app
     command: ["node", "printer-sim.mjs"]
@@ -42,19 +46,21 @@ services:
     environment:
       DATABASE_URL: mysql://orderflow:orderflow@database:3306/orderflow
       JWT_SECRET: demo-only-jwt-secret-change-me
-      FRONTEND_URL: http://localhost:5173
+      # Endereço exato usado no navegador (CORS). Ex.: http://192.168.0.13:5173
+      FRONTEND_URL: ${DEMO_FRONTEND_URL:-http://localhost:5173}
       VALKEY_URL: redis://valkey:6379
       PORT: 3333
-      PRINTER_HOST: printer-sim
+      # Ponte no host (npm run ponte) → impressora USB pelo CUPS.
+      PRINTER_HOST: ${DEMO_PRINTER_HOST:-host.docker.internal}
       PRINTER_PORT: 9100
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "3333:3333"
     depends_on:
       database:
         condition: service_healthy
       valkey:
-        condition: service_started
-      printer-sim:
         condition: service_started
 
   frontend:
