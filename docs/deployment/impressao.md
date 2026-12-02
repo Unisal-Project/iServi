@@ -4,7 +4,7 @@ O sistema imprime dois tipos de ticket em impressora térmica Epson (TM-T20 e co
 
 | Ticket | Para quem | Como sai |
 | --- | --- | --- |
-| **Comanda** (pedido + mesa) | Cozinha | Botão **Imprimir** do pedido: o navegador envia `POST /print` à `PonteImpressora.java` (`VITE_PRINT_URL`, porta 9101). Fluxo anterior, inalterado. |
+| **Comanda** (pedido + mesa) | Cozinha | Botão **Imprimir** do pedido: o navegador envia `POST /print` à ponte de impressão (`VITE_PRINT_URL`, porta 9101). |
 | **Conta** (consumo + totais) | Cliente | Botão **Imprimir conta**: o backend monta o ticket e o envia por TCP a `PRINTER_HOST:PRINTER_PORT`. |
 
 ## Fluxo da conta
@@ -41,3 +41,31 @@ Código em [hardware/esp32-impressora](../../hardware/esp32-impressora/). Ele é
 3. Grave pela Arduino IDE (placa ESP32). O Serial Monitor (115200) mostra o IP; digite `t` para imprimir um ticket de teste.
 
 O mesmo protocolo (TCP cru na 9100) é aceito pela `PonteImpressora.java`, então `PRINTER_HOST` também pode apontar para o PC da impressora USB.
+
+## Ponte de impressão em TypeScript (impressora USB)
+
+[tools/ponte-impressora/ponte-impressora.ts](../../tools/ponte-impressora/ponte-impressora.ts) substitui a `PonteImpressora.java` sem exigir Java. Ela roda no computador com a impressora USB e imprime pelo CUPS em modo raw.
+
+- **Porta 9100 (TCP raw):** recebe a conta enviada pelo backend.
+- **Porta 9101 (HTTP `POST /print`):** recebe a comanda do painel, no mesmo layout da versão Java.
+
+```bash
+lpstat -p                        # nome da fila (ex.: TM-T20)
+PRINTER_NAME=TM-T20 npm run ponte
+```
+
+Com o backend em Docker no mesmo computador, use `PRINTER_HOST=host.docker.internal` e `extra_hosts: host.docker.internal:host-gateway` (já configurado no compose de demonstração). `DRY_RUN_DIR=/tmp/tickets` grava os tickets em arquivos em vez de imprimir.
+
+Diferenças em relação à versão Java: o JSON é lido com `JSON.parse` (a versão Java falhava com `]` dentro do texto), os bytes de controle vindos do cliente são removidos, o tamanho do corpo é limitado e o número do pedido não sai mais como `##27`.
+
+## Ambiente de teste
+
+[demo/](../../demo/) sobe um ambiente com dados de exemplo. Login: `admin@admin.com` / `1234`.
+
+```bash
+DEMO_FRONTEND_URL=http://<ip-da-maquina>:5173 docker compose -f demo/docker-compose.demo.yml up --build -d
+PRINTER_NAME=TM-T20 npm run ponte          # outro terminal
+DB_CONTAINER=iservi-demo-database-1 node demo/popular.mjs
+```
+
+`popular.mjs` cria 30 dias de contas fechadas (dashboard e relatórios), pedidos cancelados e, para hoje, mesas abertas, uma conta pedida, um pedido via QR Code e um chamado de garçom. Sem impressora, use `DEMO_PRINTER_HOST=printer-sim` com `--profile simulador`.
