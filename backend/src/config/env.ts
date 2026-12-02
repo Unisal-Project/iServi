@@ -26,6 +26,24 @@ const optionalRedisUrl = (name: string) => {
   return value;
 };
 
+// Inteiro opcional dentro de [min, max]; vazio usa o padrão.
+const optionalInt = (
+  name: string,
+  fallback: number,
+  min: number,
+  max: number,
+) => {
+  const raw = process.env[name];
+  if (!raw) return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new Error(
+      `Environment variable ${name} must be an integer between ${min} and ${max}.`,
+    );
+  }
+  return value;
+};
+
 // Valores de exemplo/dev conhecidos: aceitos fora de produção, nunca em produção.
 const PLACEHOLDER_SECRETS = new Set([
   "change-me",
@@ -55,4 +73,11 @@ export const env = {
   VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY || undefined,
   VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY || undefined,
   VAPID_SUBJECT: process.env.VAPID_SUBJECT || undefined,
+  // Impressora térmica de rede (ESP32 ou ponte local). Sem PRINTER_HOST a
+  // impressão da conta fica desativada e a rota responde 503.
+  PRINTER_HOST: process.env.PRINTER_HOST?.trim() || undefined,
+  PRINTER_PORT: optionalInt("PRINTER_PORT", 9100, 1, 65535),
+  PRINTER_TIMEOUT_MS: optionalInt("PRINTER_TIMEOUT_MS", 5000, 500, 60000),
+  // 48 colunas = papel 80 mm, fonte A (Epson TM-T20); 32 para papel 58 mm.
+  PRINTER_COLUMNS: optionalInt("PRINTER_COLUMNS", 48, 24, 64),
 };

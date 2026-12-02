@@ -33,6 +33,11 @@ const salesRoutes = [
     "/attendances/:attendanceId/confirm-payment",
     "/attendances/1/confirm-payment",
   ],
+  [
+    "POST",
+    "/attendances/:attendanceId/print-bill",
+    "/attendances/1/print-bill",
+  ],
 ] as const;
 
 const restaurantAdminRoutes = [

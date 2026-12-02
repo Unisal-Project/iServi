@@ -9,6 +9,7 @@ import {
   Pencil,
   Plus,
   Printer,
+  Receipt,
   Search,
 } from "lucide-react";
 
@@ -21,6 +22,7 @@ import { PaymentModal } from "./components/PaymentModal.js";
 import { OrderEditPanel } from "./components/OrderEditPanel.js";
 import { Notifications } from "@/components";
 import { printOrder, formatPrintTimestamp } from "@/services/print.service";
+import { printAttendanceBill } from "@/services/orders.service";
 
 import { paymentMethodLabels, orderPeriods, emptyPeriodMessages } from "./constants/order.constants.js";
 
@@ -144,6 +146,24 @@ export default function Orders({
       );
     } finally {
       setPrintingOrderId(null);
+    }
+  };
+
+  // Conta do cliente: o backend monta o ticket e envia ao ESP32 da impressora.
+  const [printingBillId, setPrintingBillId] = useState<string | null>(null);
+  const printBill = async (orderToPrint: typeof orders[number]) => {
+    const attendanceId = orderToPrint.attendanceId;
+    if (!attendanceId) return;
+    setPrintingBillId(attendanceId);
+    try {
+      await printAttendanceBill(attendanceId);
+      setActivityMessage(`Conta da ${orderToPrint.table} enviada para a impressora.`);
+    } catch (err) {
+      setActivityMessage(
+        err instanceof Error ? err.message : "Não foi possível imprimir a conta.",
+      );
+    } finally {
+      setPrintingBillId(null);
     }
   };
 
@@ -419,6 +439,18 @@ export default function Orders({
                           ? "Reimprimir"
                           : "Imprimir"}
                     </button>
+                    {!supportOnly && selectedOrder.attendanceId && (
+                      <button
+                        type="button"
+                        disabled={printingBillId === selectedOrder.attendanceId}
+                        onClick={() => printBill(selectedOrder)}
+                      >
+                        <Receipt aria-hidden="true" />
+                        {printingBillId === selectedOrder.attendanceId
+                          ? "Imprimindo conta..."
+                          : "Imprimir conta"}
+                      </button>
+                    )}
                   </div>
 
                   <>

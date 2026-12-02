@@ -185,6 +185,19 @@ export const closeAttendance = (
     { method: "POST", body: JSON.stringify(input) },
   );
 
+/**
+ * Imprime a conta do cliente na impressora de rede (ESP32). `serviceFeeWaived`
+ * só vale para conta aberta; a conta fechada usa a taxa cobrada no fechamento.
+ */
+export const printAttendanceBill = (
+  attendanceId: string,
+  input: { serviceFeeWaived?: boolean } = {},
+) =>
+  apiRequest<{ jobId: string; status: "SENT" }>(
+    `/attendances/${attendanceId}/print-bill`,
+    { method: "POST", body: JSON.stringify(input) },
+  );
+
 /** ADMIN: reabre conta fechada; os pagamentos dela são estornados. */
 export const reopenAttendance = (attendanceId: string) =>
   apiRequest<{ attendanceId: string; refundedPayments: number }>(
