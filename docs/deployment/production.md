@@ -1,4 +1,4 @@
-# Publicação do iServi
+# Publicação do MesaFlow
 
 O Compose de produção usa Nginx como única entrada HTTP. Ele entrega o React compilado em `/`, encaminha `/api/v1/` e `/uploads/` para o Fastify pelo nome interno `backend:3333`, e mantém MariaDB sem porta publicada.
 

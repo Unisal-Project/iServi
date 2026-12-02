@@ -1,6 +1,7 @@
 import { Button, SkeletonCard, SystemMessage, TextField } from "@/components";
 import { ImagePlus, Store, Save, Trash2 } from "lucide-react";
 import { assetUrl } from "@/api/client";
+import { BRAND_NAME, displayRestaurantName } from "@/utils/brand";
 import type { useRestaurantSettings } from "../hooks/useRestaurantSettings";
 import { OpeningHoursFields } from "./OpeningHoursFields";
 export function RestaurantSettingsForm({
@@ -61,7 +62,7 @@ export function RestaurantSettingsForm({
                 />
               )}
               <span className="settings-banner-name">
-                {state.form.name.trim() || "iServi"}
+                {displayRestaurantName(state.form.name)?.trim() || BRAND_NAME}
               </span>
             </div>
             <div className="settings-banner-upload">

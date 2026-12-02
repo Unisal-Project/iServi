@@ -1,4 +1,4 @@
-# Backend do iServi
+# Backend do MesaFlow
 
 API Fastify disponível sob `/api/v1`. A autorização distingue `PLATFORM_ADMIN`, `ADMIN` e `EMPLOYEE`. Execute os scripts na raiz do monorepo.
 

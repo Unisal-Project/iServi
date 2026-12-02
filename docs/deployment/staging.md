@@ -1,4 +1,4 @@
-# Homologação do iServi
+# Homologação do MesaFlow
 
 O padrão configurado é `https://staging.iservi.com.br`. Confirme o domínio e o túnel ativos antes de compartilhar a URL. O Named Tunnel encaminha o tráfego HTTPS da Cloudflare para o Nginx pela rede Docker do projeto `iservi-staging`. O Nginx serve o React compilado e encaminha `/api/v1/` e `/uploads/` ao Fastify na mesma origem pública. O acesso direto ao Nginx pelo host continua disponível em `http://127.0.0.1:8080`.
 

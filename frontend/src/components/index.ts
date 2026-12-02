@@ -1,4 +1,4 @@
-/** Ponto único de importação dos componentes iServi. */
+/** Ponto único de importação dos componentes MesaFlow. */
 export * from "./ui/buttons";
 export * from "./ui/inputs";
 export * from "./ui/forms";

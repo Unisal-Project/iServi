@@ -118,6 +118,16 @@ test("bill ticket starts with reset, ends with a cut and keeps accents in Latin-
   }
 });
 
+test("bill ticket displays MesaFlow when the restaurant name is missing or uses the former brand", () => {
+  for (const restaurantName of [null, "", " IServi "]) {
+    const text = decode(
+      buildBillTicket(sampleBill({ restaurantName }), COLUMNS),
+    );
+    assert.match(text, /MesaFlow/);
+    assert.doesNotMatch(text, /iservi/i);
+  }
+});
+
 test("bill ticket omits the fee line when waived and lists payments when paid", () => {
   const waived = decode(
     buildBillTicket(

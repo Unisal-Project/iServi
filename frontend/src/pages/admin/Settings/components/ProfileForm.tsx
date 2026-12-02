@@ -7,7 +7,7 @@ import {
   uploadProfileAvatar,
 } from "@/services/auth.service";
 import { assetUrl } from "@/api/client";
-import iServiLogo from "@/assets/logotipo/logo_principal.png";
+import mesaFlowLogo from "@/assets/logotipo/logo-mesaflow.png";
 
 export function ProfileForm({ onSaved }: { onSaved: () => void }) {
   const user = getSession()?.user;
@@ -86,11 +86,11 @@ export function ProfileForm({ onSaved }: { onSaved: () => void }) {
         <div className="settings-profile-photo">
           <img
             className="settings-profile-photo-preview"
-            src={avatarPreview || assetUrl(user?.avatarUrl) || iServiLogo}
+            src={avatarPreview || assetUrl(user?.avatarUrl) || mesaFlowLogo}
             alt="Foto do perfil"
             onError={(event) => {
-              if (event.currentTarget.getAttribute("src") !== iServiLogo)
-                event.currentTarget.src = iServiLogo;
+              if (event.currentTarget.getAttribute("src") !== mesaFlowLogo)
+                event.currentTarget.src = mesaFlowLogo;
             }}
           />
           <div className="settings-profile-photo-controls">

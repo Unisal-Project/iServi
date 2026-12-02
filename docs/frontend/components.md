@@ -1,4 +1,4 @@
-# Componentes iServi
+# Componentes MesaFlow
 
 Componentes React em TypeScript organizados por domínio do design system:
 

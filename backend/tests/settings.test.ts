@@ -124,7 +124,7 @@ test("settings: dados públicos sem taxa, GET autenticado, PUT só ADMIN e valid
         headers: admin,
         payload: {
           serviceFeeRate: rate,
-          name: "  iServi  ",
+          name: "  MesaFlow  ",
           address: " ",
           openingHours: "  18h–23h ",
           contact: null,
@@ -133,7 +133,7 @@ test("settings: dados públicos sem taxa, GET autenticado, PUT só ADMIN e valid
       assert.equal(response.statusCode, 200, response.body);
       assert.deepEqual(response.json(), {
         serviceFeeRate: rate,
-        name: "iServi",
+        name: "MesaFlow",
         address: null,
         openingHours: "18h–23h",
         contact: null,

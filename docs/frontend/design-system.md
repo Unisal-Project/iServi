@@ -1,4 +1,4 @@
-# Design System iServi
+# Design System MesaFlow
 
 Na aplicação `frontend/`, a entrada global é `styles/main.scss`, importada uma vez em `src/main.tsx`, antes de `App`.
 Os estilos de páginas e notificações permanecem próximos de seus componentes.

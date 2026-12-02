@@ -209,7 +209,7 @@ export class PrintService {
 
     const table = attendance.table;
     return {
-      restaurantName: settings?.name ?? "iServi",
+      restaurantName: settings?.name ?? null,
       address: settings?.address,
       contact: settings?.contact,
       tableLabel: table.name

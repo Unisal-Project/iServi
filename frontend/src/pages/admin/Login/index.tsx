@@ -9,7 +9,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { Button, TextField } from "@/components";
-import logoTipo from "@/assets/logotipo/logo_principal.png";
+import mesaFlowLogo from "@/assets/logotipo/logo-mesaflow.png";
 import { login } from "@/services/auth.service";
 import { PasswordStrength } from "@/components/ui/inputs/PasswordStrength";
 import "./styles.scss";
@@ -83,9 +83,9 @@ export default function Login({
     <main className="login-page">
       <section className="login-intro" aria-labelledby="login-intro-title">
         <div className="login-brand">
-          <img src={logoTipo} alt="" />
+          <img src={mesaFlowLogo} alt="" />
           <div>
-            <strong>iServi</strong>
+            <strong>MesaFlow</strong>
             <span>GESTÃO DO RESTAURANTE</span>
           </div>
         </div>
@@ -131,8 +131,8 @@ export default function Login({
             {isResetting
               ? "Escolha uma senha forte para proteger sua conta."
               : isRecovering
-                ? "Informe o e-mail da sua conta para recuperar o acesso ao iServi."
-                : "Acesse o iServi e acompanhe seu estabelecimento."}
+                ? "Informe o e-mail da sua conta para recuperar o acesso ao MesaFlow."
+                : "Acesse o MesaFlow e acompanhe seu estabelecimento."}
           </p>
           <form key={mode} className="login-form" onSubmit={handleSubmit}>
             {!isResetting && (
@@ -275,7 +275,7 @@ export default function Login({
           )}
         </div>
         <footer className="login-footer">
-          iServi · Gestão que acompanha o seu ritmo.
+          MesaFlow · Gestão que acompanha o seu ritmo.
         </footer>
       </section>
     </main>

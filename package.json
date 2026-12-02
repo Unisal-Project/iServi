@@ -2,7 +2,7 @@
   "name": "iservi",
   "version": "1.0.0",
   "private": true,
-  "description": "Monorepo do iServi com backend Fastify, frontend React/Vite e MariaDB.",
+  "description": "Monorepo do MesaFlow com backend Fastify, frontend React/Vite e MariaDB.",
   "scripts": {
     "dev": "sh -c 'npm run dev:backend & npm run dev:frontend & wait'",
     "start": "npm run dev",

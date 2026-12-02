@@ -6,6 +6,7 @@ import {
   type PublicRestaurantSettings,
 } from "@/services/settings.service";
 import { parseOpeningHours } from "@/utils/opening-hours";
+import { displayRestaurantName } from "@/utils/brand";
 import "./restaurantInfo.scss";
 
 export type RestaurantDetails = Partial<PublicRestaurantSettings>;
@@ -46,7 +47,7 @@ export function RestaurantInfo({ details }: { details?: RestaurantDetails }) {
         <h2 id={titleId}>Informações do restaurante</h2>
         <dl>
           <dt>Nome</dt>
-          <dd>{info?.name || "Não informado"}</dd>
+          <dd>{displayRestaurantName(info?.name) || "Não informado"}</dd>
           <dt>Endereço</dt>
           <dd>{info?.address || "Não informado"}</dd>
           <dt>Horário de funcionamento</dt>

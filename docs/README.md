@@ -1,4 +1,4 @@
-# Documentação do iServi
+# Documentação do MesaFlow
 
 Comece pelo [README da raiz](../README.md) para instalar e executar o projeto.
 

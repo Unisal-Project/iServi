@@ -1,8 +1,8 @@
-# iServi — Regras de Negócio e Contexto do Projeto
+# MesaFlow — Regras de Negócio e Contexto do Projeto
 
 ## 1. Objetivo
 
-O iServi é um sistema de gerenciamento de pedidos, comandas, mesas, produtos, estoque, pagamentos e impressão de pedidos para estabelecimentos.
+O MesaFlow é um sistema de gerenciamento de pedidos, comandas, mesas, produtos, estoque, pagamentos e impressão de pedidos para estabelecimentos.
 
 Este documento deve ser usado como referência por desenvolvedores e agentes de IA antes de criar ou alterar funcionalidades do projeto.
 
@@ -796,6 +796,6 @@ QR da mesa → boas-vindas e cardápio → criação de pedido e débito de esto
 
 ## 32. Fonte de verdade
 
-Este documento representa as regras de negócio definidas para a primeira versão do iServi.
+Este documento representa as regras de negócio definidas para a primeira versão do MesaFlow.
 
 Em caso de divergência entre implementação gerada automaticamente e este documento, a implementação deve ser revisada de acordo com estas regras, salvo quando uma mudança posterior de requisito tiver sido explicitamente aprovada.

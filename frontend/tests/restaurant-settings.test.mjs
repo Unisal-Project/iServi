@@ -6,7 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 let server, run, service, useRestaurantSettings, PaymentForm, PaymentModal, RestaurantInfo, paymentModule;
 const old = { fetch: globalThis.fetch, window: globalThis.window, localStorage: globalThis.localStorage };
-const data = { name: "iServi", address: null, openingHours: "18h–23h", contact: "123", serviceFeeRate: 5 };
+const data = { name: "MesaFlow", address: null, openingHours: "18h–23h", contact: "123", serviceFeeRate: 5 };
 const requests = [];
 before(async () => {
   globalThis.window = { location: { protocol: "http:", hostname: "localhost" }, confirm: () => true };
@@ -125,7 +125,7 @@ test("imagem do restaurante fica em rascunho até salvar e é enviada como arqui
   } finally { globalThis.fetch = originalFetch; }
 });
 
-test("nome e imagem salvos aparecem na tela de boas-vindas; nome vazio usa iServi", async () => {
+test("nome e imagem salvos aparecem na tela de boas-vindas; nome vazio usa MesaFlow", async () => {
   const { Home } = await server.ssrLoadModule("/src/pages/client/Home/index.tsx");
   const { RestaurantSettingsContext } = await server.ssrLoadModule("/src/contexts/restaurant-settings.ts");
   const originalWindow = globalThis.window;
@@ -137,8 +137,12 @@ test("nome e imagem salvos aparecem na tela de boas-vindas; nome vazio usa iServ
     assert.match(html, /<strong>Bistrô da Praça<\/strong>/);
     assert.match(html, /<span>Bistrô da Praça<\/span>/);
     assert.match(html, /src="http:\/\/localhost:3333\/uploads\/products\/banner.webp"/);
-    assert.doesNotMatch(html, />iServi</);
-    assert.match(render({ ...data, name: null }), /<strong>iServi<\/strong>/);
+    assert.doesNotMatch(html, />MesaFlow</);
+    assert.match(render({ ...data, name: null }), /<strong>MesaFlow<\/strong>/);
+    const legacy = render({ ...data, name: " IServi " });
+    assert.match(legacy, /<strong>MesaFlow<\/strong>/);
+    assert.match(legacy, /<span>MesaFlow<\/span>/);
+    assert.doesNotMatch(legacy, /iservi/i);
   } finally { globalThis.window = originalWindow; }
 });
 
@@ -163,7 +167,7 @@ test("informações do restaurante carregam ao abrir, respeitam prop e falha man
   await find(render(), n => n.props?.["aria-label"] === "Informações do restaurante").props.onClick();
   assert.equal(opened, 1);
   assert.match(requests[0].url, /\/settings\/public$/);
-  assert.ok(renderToStaticMarkup(render()).includes("iServi"));
+  assert.ok(renderToStaticMarkup(render()).includes("MesaFlow"));
   const prop = run(() => RestaurantInfo({ details: { name: "Via prop" } }));
   find(prop(), n => n.type === "dialog").props.ref.current = { showModal() {} };
   const before = requests.length;

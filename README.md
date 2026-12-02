@@ -1,4 +1,4 @@
-# iServi
+# MesaFlow
 
 Sistema de atendimento por mesa para restaurantes. Clientes consultam o cardápio, fazem pedidos e solicitam a conta pelo QR Code da mesa. A equipe opera mesas, pedidos e pagamentos no painel. Administradores do restaurante gerenciam catálogo, estoque e promoções e acompanham vendas. O perfil Nupify presta suporte com acesso operacional e administrativo sem indicadores financeiros.
 

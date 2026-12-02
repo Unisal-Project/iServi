@@ -1,6 +1,6 @@
-# Arquitetura do iServi
+# Arquitetura do MesaFlow
 
-O iServi é um monorepo com um único [manifesto npm](../../package.json) e um único [lockfile](../../package-lock.json). Cliente e equipe usam o mesmo frontend. O backend concentra autorização, cálculo financeiro e validação das operações.
+O MesaFlow é um monorepo com um único [manifesto npm](../../package.json) e um único [lockfile](../../package-lock.json). Cliente e equipe usam o mesmo frontend. O backend concentra autorização, cálculo financeiro e validação das operações.
 
 ```text
 React e Vite → HTTP /api/v1 → Fastify → Prisma → MariaDB

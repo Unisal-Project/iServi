@@ -13,7 +13,7 @@ Os comandos são executados na raiz. O executor do frontend limpa `VITE_API_URL`
 
 ## Isolamento de ambientes
 
-O iServi possui configurações Docker, destinadas a diferentes ambientes:
+O MesaFlow possui configurações Docker, destinadas a diferentes ambientes:
 
 | Arquivo | Ambiente |
 |---|---|

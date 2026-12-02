@@ -1,5 +1,6 @@
 import { PrismaConnector } from "../../database/prisma.js";
 import type { Prisma } from "../../generated/prisma/client.js";
+import { displayRestaurantName } from "../../shared/utils/restaurant-name.js";
 
 type ConfirmationRow = {
   status: string;
@@ -40,7 +41,7 @@ export async function readPaymentConfirmation(attendanceId: bigint) {
         totalInCents: Math.round(Number(row.total) * 100),
         tableNumber: String(row.tableNumber),
         paidAt: row.paidAt.toISOString(),
-        restaurantName: row.restaurantName || "iServi",
+        restaurantName: displayRestaurantName(row.restaurantName),
         timeZone: row.timeZone || "America/Sao_Paulo",
       },
     },

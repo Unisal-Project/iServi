@@ -2,6 +2,7 @@ import { usePublicRestaurantSettings } from "@/contexts/restaurant-settings";
 import { assetUrl } from "@/api/client";
 import { ClientTableHeader } from "@/components/layout/ClientTableHeader";
 import { Button,  TextField } from "@/components";
+import { BRAND_NAME, displayRestaurantName } from "@/utils/brand";
 import "./styles.scss";
 
 type HomeProps = {
@@ -13,7 +14,7 @@ type HomeProps = {
 
 export function Home({ guestName, onGuestNameChange, onExploreMenu }: HomeProps) {
   const settings = usePublicRestaurantSettings();
-  const restaurantName = settings?.name?.trim() || "iServi";
+  const restaurantName = displayRestaurantName(settings?.name)?.trim() || BRAND_NAME;
 
   return (
     <div className="client-home">

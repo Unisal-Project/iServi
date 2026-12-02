@@ -1,3 +1,4 @@
+import { displayRestaurantName } from "../../shared/utils/restaurant-name.js";
 import { EscPosBuilder } from "./escpos.js";
 
 export interface BillLine {
@@ -12,7 +13,7 @@ export interface BillPayment {
 }
 
 export interface BillData {
-  restaurantName: string;
+  restaurantName: string | null;
   address?: string | null;
   contact?: string | null;
   tableLabel: string;
@@ -68,7 +69,11 @@ export function buildBillTicket(data: BillData, columns: number): Buffer {
 
   ticket.align("center").size("double");
   // Fonte dupla: metade das colunas por linha.
-  ticket.wrapped(data.restaurantName || "iServi", 0, Math.floor(columns / 2));
+  ticket.wrapped(
+    displayRestaurantName(data.restaurantName),
+    0,
+    Math.floor(columns / 2),
+  );
   ticket.size("normal");
   if (data.address) ticket.wrapped(data.address);
   if (data.contact) ticket.wrapped(data.contact);
