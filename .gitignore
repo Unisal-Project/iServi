@@ -83,3 +83,9 @@ docs/maestri-briefing-*.md
 
 # Archives / backups
 *.tar.gz
+
+# Credenciais do firmware do ESP32
+hardware/**/config.h
+
+# Saída da impressora simulada do demo
+demo/out/

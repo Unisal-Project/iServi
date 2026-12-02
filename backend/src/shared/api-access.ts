@@ -70,6 +70,7 @@ const paymentOperationRoutes = new Set([
   "GET /attendances/:attendanceId/total",
   "POST /attendances/:attendanceId/close",
   "POST /attendances/:attendanceId/confirm-payment",
+  "POST /attendances/:attendanceId/print-bill",
 ]);
 
 const userManagementRoutes = new Set([
