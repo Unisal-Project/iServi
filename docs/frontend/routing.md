@@ -37,6 +37,6 @@ O QR de mesa abre `/cliente?mesa=<token>`; **Explorar cardápio** preserva a que
 
 ## Publicação e testes
 
-URLs diretas precisam do fallback SPA para `index.html`, com API e uploads fora desse fallback. Veja a [configuração de Nginx](../deployment/production.md#como-o-proxy-funciona).
+URLs diretas precisam do fallback SPA para `index.html`, com API e uploads fora desse fallback.
 
 Os [testes do frontend](https://github.com/Unisal-Project/iServi/tree/main/frontend/tests) usam, entre outros recursos, `MemoryRouter` e renderização em Node para verificar destinos e estado. Efeitos, gestos, foco, histórico e o QR no celular também precisam de verificação em navegador quando o fluxo correspondente for alterado.

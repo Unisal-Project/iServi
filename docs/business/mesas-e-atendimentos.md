@@ -4,7 +4,7 @@ Este guia descreve o contrato operacional. As [regras de negócio](regras-de-neg
 
 ## Identificação da mesa
 
-A mesa recebe um token aleatório único em `restaurant_tables.qr_token`. Alterações de nome, número e ativação preservam o token. O PNG é gerado a partir de `<FRONTEND_URL>/cliente?mesa=<token>`; prévia, download e impressão no painel usam `menuUrl`. Ao trocar o domínio ou o caminho, gere novamente os códigos físicos. Consulte [acesso pelo celular](../deployment/development.md#acesso-pelo-celular) e [homologação](../deployment/staging.md).
+A mesa recebe um token aleatório único em `restaurant_tables.qr_token`. Alterações de nome, número e ativação preservam o token. O PNG é gerado a partir de `<FRONTEND_URL>/cliente?mesa=<token>`; prévia, download e impressão no painel usam `menuUrl`. Ao trocar o domínio ou o caminho, gere novamente os códigos físicos. Consulte [acesso pelo celular](../deployment/development.md#acesso-pelo-celular).
 
 | Rota sob `/api/v1` | Contrato |
 | --- | --- |
@@ -36,7 +36,7 @@ O painel opera a transição com `PATCH /tables/:id/status`. Para iniciar, envie
 
 A equipe registra pagamento e encerra a conta pelas rotas de atendimento. `POST /attendances/:attendanceId/close` usa pagamentos discriminados e a taxa configurada. `POST /attendances/:attendanceId/confirm-payment` é o contrato de confirmação integral de uma conta já solicitada, com método ausente e valor igual ao consumo. Consulte as [regras financeiras](regras-de-negocio.md#19-conta-e-pagamentos).
 
-A confirmação é consultada pelo cliente com a credencial devolvida no pedido ou na solicitação de conta com corpo. A inscrição do navegador por Web Push é opcional e usa a mesma credencial. Após fechar e consultar a confirmação, o cliente pode encerrar a sessão local. Veja as [rotas do frontend](../frontend/routing.md) e a [configuração de Web Push](../deployment/staging.md#web-push).
+A confirmação é consultada pelo cliente com a credencial devolvida no pedido ou na solicitação de conta com corpo. A inscrição do navegador por Web Push é opcional e usa a mesma credencial. Após fechar e consultar a confirmação, o cliente pode encerrar a sessão local. Veja as [rotas do frontend](../frontend/routing.md).
 
 ## Verificação
 

@@ -26,7 +26,7 @@ As senhas hexadecimais podem entrar diretamente nas URLs. Para outras senhas, co
 docker compose up --build
 ```
 
-Abra `http://localhost:5173`. Em instalações novas, um operador autorizado deve realizar o [provisionamento inicial de acesso](../backend/authentication.md#provisionamento-seguro). Para desenvolver sem Dockerizar os processos da aplicação, siga a sequência abaixo.
+Abra `http://localhost:5173`. Solicite o acesso inicial ao responsável pela instalação. Para desenvolver sem Dockerizar os processos da aplicação, siga a sequência abaixo.
 
 ## Containers ou processos no host
 

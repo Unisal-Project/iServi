@@ -9,5 +9,6 @@ runs:
     - shell: bash
       run: |
         python -m pip install -r requirements-docs.txt
-        zensical build --clean
+        python tools/release/validate.py source
+        zensical build --clean --strict
         python tools/release/validate.py site

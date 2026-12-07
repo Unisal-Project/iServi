@@ -30,4 +30,3 @@ O atendimento conecta uma mesa a vários pedidos e pagamentos. Os itens guardam 
 
 - O painel envia a impressão manual a uma ponte HTTP externa via [print.service.ts](https://github.com/Unisal-Project/iServi/blob/main/frontend/src/services/print.service.ts). O banco registra trabalhos `ORDER` e `BILL`. O backend envia a comanda automática via TCP. O [guia de impressão](../deployment/impressao.md) cobre o firmware do ESP32 e a ponte USB.
 - O fluxo de Web Push usa o [service worker](https://github.com/Unisal-Project/iServi/blob/main/frontend/public/sw.js) e as rotas de [notificações](https://github.com/Unisal-Project/iServi/blob/main/backend/src/modules/notifications/notifications.routes.ts). A confirmação de pagamento também pode ser consultada pelo cliente com a credencial da sessão de fechamento.
-- Backups, proxy, TLS e incrementais de banco estão no [guia de produção](../deployment/production.md).

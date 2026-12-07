@@ -2,6 +2,10 @@ name: iServi CI
 
 on:
   workflow_call:
+    inputs:
+      commit:
+        description: Commit validado da tag
+        type: string
   push:
     branches:
       - develop
@@ -25,6 +29,9 @@ jobs:
     steps:
       - name: Baixar código
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          persist-credentials: false
 
       - name: Configurar Node.js
         uses: actions/setup-node@v7
@@ -67,6 +74,9 @@ jobs:
     steps:
       - name: Baixar código
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          persist-credentials: false
 
       - name: Configurar Node.js
         uses: actions/setup-node@v7
@@ -124,6 +134,9 @@ jobs:
     steps:
       - name: Baixar código
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          persist-credentials: false
 
       - name: Configurar Node.js
         uses: actions/setup-node@v7

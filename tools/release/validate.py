@@ -49,17 +49,43 @@ class Page(HTMLParser):
                 self.links.append(attrs[key])
 
 
+def navigation_files(entries):
+    for entry in entries:
+        for value in entry.values():
+            if isinstance(value, list):
+                yield from navigation_files(value)
+            else:
+                yield value
+
+
+def check_docs_inputs():
+    approved = set(navigation_files(config["nav"]))
+    approved.update(("assets/iservi.png", "assets/favicon.png", "assets/iservi.css", "README.md"))
+    root = Path("docs")
+    for path in root.rglob("*"):
+        if path.is_symlink() or (path.is_file() and path.relative_to(root).as_posix() not in approved):
+            raise SystemExit(f"Arquivo fora da seleção do portal público: {path}")
+
+
 def check_site():
+    check_docs_inputs()
     for required in ("index.html", "search.json", "assets/iservi.png", "assets/favicon.png",
                      "project/changelog/index.html", "project/security/index.html"):
         if not (site / required).is_file():
             raise SystemExit(f"Arquivo ausente em site/: {required}")
     for path in site.rglob("*"):
-        if path.is_file():
+        if path.is_symlink() or path.is_file():
             check_file(path)
             if {"archive", "superpowers", "divergencias"} & set(path.parts):
                 raise SystemExit(f"Conteúdo interno em {path}")
     pages = {p: Page(p) for p in site.rglob("*.html")}
+    approved_pages = {"index.html", "404.html"}
+    for filename in navigation_files(config["nav"]):
+        if filename != "index.md":
+            approved_pages.add(f"{Path(filename).with_suffix('')}/index.html")
+    unexpected = {p.relative_to(site).as_posix() for p in pages} - approved_pages
+    if unexpected:
+        raise SystemExit(f"Páginas fora da navegação pública: {sorted(unexpected)}")
     errors = set()
     for path, page in pages.items():
         source = urljoin(base, path.relative_to(site).as_posix())
@@ -85,12 +111,14 @@ def check_site():
 
 if sys.argv[1:] == ["site"]:
     check_site()
+elif len(sys.argv) == 3 and sys.argv[1] == "file":
+    check_file(Path(sys.argv[2]))
 elif sys.argv[1:] == ["source"]:
     paths = subprocess.check_output(["git", "ls-files", "--cached", "--others",
                                      "--exclude-standard", "-z"]).decode().split("\0")
     for filename in filter(None, paths):
         path = Path(filename)
-        if path.is_file():
+        if path.is_symlink() or path.is_file():
             check_file(path)
 else:
-    raise SystemExit("Uso: validate.py source|site")
+    raise SystemExit("Uso: validate.py source|site|file <arquivo>")

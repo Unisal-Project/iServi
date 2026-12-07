@@ -2,62 +2,111 @@ name: Prepare draft release
 on:
   push:
     tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag estável existente (por exemplo, v1.0.0)
+        required: true
+        type: string
 
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   version:
-    if: github.repository == 'Unisal-Project/iServi' && github.event.repository.visibility == 'private'
     runs-on: ubuntu-24.04
+    outputs:
+      commit: ${{ steps.resolve.outputs.commit }}
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - name: Validate repository, event and stable SemVer
+        run: |
+          test "$GITHUB_REPOSITORY" = Unisal-Project/iServi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$GITHUB_REF" = refs/heads/main
+          fi
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
       - uses: actions/checkout@v7
         with:
+          ref: refs/tags/${{ env.TAG }}
           fetch-depth: 0
-      - name: Validate stable SemVer, manifests and main ancestry
-        shell: bash
+          persist-credentials: false
+      - name: Validate tag, manifests and main ancestry
+        id: resolve
         run: |
-          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          commit=$(git rev-parse HEAD)
+          test "$commit" = "$(git rev-parse "refs/tags/$TAG^{commit}")"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            test "$commit" = "$(git rev-parse "$GITHUB_SHA^{commit}")"
+          fi
           git merge-base --is-ancestor HEAD refs/remotes/origin/main
           node --input-type=commonjs <<'JS'
           const assert = require('node:assert/strict');
-          const {version} = require('./package.json');
+          const manifest = require('./package.json');
           const lock = require('./package-lock.json');
-          assert.equal(process.env.GITHUB_REF_NAME, 'v' + version);
-          assert.equal(require('./package.json').private, true);
-          assert.equal(require('./package.json').license, 'UNLICENSED');
-          assert.equal(lock.packages[''].license, 'UNLICENSED');
-          assert.equal(lock.version, version);
-          assert.equal(lock.packages[''].version, version);
+          assert.equal(process.env.TAG, 'v' + manifest.version);
+          assert.equal(manifest.private, true);
+          assert.equal(manifest.license, 'UNLICENSED');
+          assert.equal(lock.packages[''].license, manifest.license);
+          assert.equal(lock.version, manifest.version);
+          assert.equal(lock.packages[''].version, manifest.version);
           JS
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
 
   quality:
     needs: version
     uses: ./.github/workflows/ci.yml
+    with:
+      commit: ${{ needs.version.outputs.commit }}
 
   docs:
     needs: version
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.commit }}
+          persist-credentials: false
       - uses: ./.github/actions/build-docs
 
   draft:
-    needs: [quality, docs]
+    needs: [version, quality, docs]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.version.outputs.commit }}
           persist-credentials: false
-      - name: Prepare notes
-        run: python3 tools/release/notes.py "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+      - name: Checkout release tooling
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: release-tooling
+          persist-credentials: false
+      - name: Prepare notes from tagged changelog
+        run: |
+          python3 release-tooling/tools/release/notes.py "$TAG" > "$RUNNER_TEMP/notes.md"
+          python3 release-tooling/tools/release/validate.py file "$RUNNER_TEMP/notes.md"
       - name: Create draft for human review
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = private
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --draft --title "iServi $GITHUB_REF_NAME" \
+          test "$GITHUB_REPOSITORY" = Unisal-Project/iServi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha)" = "$(git rev-parse HEAD)"
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+          if grep -Fxq "$TAG" <<< "$tags"; then
+            echo "Já existe uma release para $TAG."
+            exit 0
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft --title "iServi $TAG" \
             --notes-file "$RUNNER_TEMP/notes.md"
