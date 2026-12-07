@@ -1,11 +1,16 @@
-import { PrismaConnector } from "../../database/prisma.js";
+import type {
+  PrintRepository,
+  PrintJobOutcome,
+} from "./repositories/print.repository.js";
 import { AppError } from "../../shared/errors/app-errors.js";
-import { env } from "../../config/env.js";
-import { buildBillTicket, type BillData } from "./bill-ticket.js";
+
 import {
-  TcpPrinterTransport,
-  type PrinterTransport,
-} from "./printer-transport.js";
+  buildBillTicket,
+  formatDateTime,
+  type BillData,
+} from "./tickets/bill-ticket.js";
+import { buildKitchenTicket } from "./tickets/kitchen-ticket.js";
+import type { PrinterTransport } from "./transport/printer-transport.js";
 
 const toCents = (value: { toString(): string } | number | null | undefined) =>
   Math.round(Number(value ?? 0) * 100);
@@ -27,42 +32,22 @@ export interface PrintBillResult {
   status: "SENT";
 }
 
-interface PrintServiceOptions {
-  prismaClient?: typeof PrismaConnector;
-  transport?: PrinterTransport | null;
-  columns?: number;
-  now?: () => Date;
-}
-
 /**
- * Monta e envia a conta do cliente à impressora. Cada tentativa vira um
- * PrintJob (BILL) para auditoria: SENT quando os bytes foram entregues,
+ * Envia comandas e contas à impressora. Cada tentativa usa um PrintJob
+ * para auditoria: SENT quando os bytes foram entregues,
  * FAILED com o motivo quando a impressora não respondeu.
  */
 export class PrintService {
-  private readonly prismaClient: typeof PrismaConnector;
-  private readonly transport: PrinterTransport | null;
-  private readonly columns: number;
-  private readonly now: () => Date;
   // Serializa os envios: o ESP32 atende uma conexão por vez e dois tickets
   // simultâneos não podem se intercalar no papel.
   private queue: Promise<unknown> = Promise.resolve();
 
-  constructor(options: PrintServiceOptions = {}) {
-    this.prismaClient = options.prismaClient ?? PrismaConnector;
-    this.columns = options.columns ?? env.PRINTER_COLUMNS;
-    this.now = options.now ?? (() => new Date());
-    this.transport =
-      options.transport !== undefined
-        ? options.transport
-        : env.PRINTER_HOST
-          ? new TcpPrinterTransport({
-              host: env.PRINTER_HOST,
-              port: env.PRINTER_PORT,
-              timeoutMs: env.PRINTER_TIMEOUT_MS,
-            })
-          : null;
-  }
+  constructor(
+    private readonly repository: PrintRepository,
+    private readonly transport: PrinterTransport | null,
+    private readonly columns: number,
+    private readonly now = () => new Date(),
+  ) {}
 
   isConfigured(): boolean {
     return this.transport !== null;
@@ -80,7 +65,20 @@ export class PrintService {
     }
     const bill = await this.loadBill(attendanceId, options);
     const ticket = buildBillTicket(bill, this.columns);
-    return this.enqueue(() => this.deliver(attendanceId, ticket));
+    return this.enqueue(async () => {
+      const jobId = await this.repository.createBillJob(attendanceId);
+      return this.deliver(jobId, () => ticket);
+    });
+  }
+
+  async printOrder(orderId: bigint): Promise<void> {
+    if (!this.transport) return;
+
+    await this.enqueue(async () => {
+      const jobId = await this.repository.claimPendingOrderJob(orderId);
+      if (jobId === null) return;
+      await this.deliver(jobId, () => this.loadKitchenTicket(orderId));
+    });
   }
 
   private enqueue<T>(task: () => Promise<T>): Promise<T> {
@@ -90,63 +88,65 @@ export class PrintService {
   }
 
   private async deliver(
-    attendanceId: bigint,
-    ticket: Buffer,
+    jobId: bigint,
+    buildTicket: () => Buffer | Promise<Buffer>,
   ): Promise<PrintBillResult> {
-    const job = await this.prismaClient.printJob.create({
-      data: { attendanceId, type: "BILL", attempts: 1 },
-    });
     try {
-      await this.transport!.send(ticket);
+      await this.transport!.send(await buildTicket());
     } catch (error) {
-      await this.recordJob(job.id, {
+      await this.recordJob(jobId, {
         status: "FAILED",
         lastError: error instanceof Error ? error.message : String(error),
       });
       throw error;
     }
-    await this.recordJob(job.id, { status: "SENT" });
-    return { jobId: job.id.toString(), status: "SENT" };
+    await this.recordJob(jobId, { status: "SENT" });
+    return { jobId: jobId.toString(), status: "SENT" };
   }
 
   // O resultado do envio manda: falha ao gravar o histórico não pode virar
   // erro para quem já imprimiu (levaria a reimpressão em duplicidade) nem
   // esconder o motivo real da falha da impressora.
-  private async recordJob(
-    id: bigint,
-    data: { status: "SENT" | "FAILED"; lastError?: string },
-  ): Promise<void> {
+  private async recordJob(id: bigint, data: PrintJobOutcome): Promise<void> {
     try {
-      await this.prismaClient.printJob.update({
-        where: { id },
-        data: { ...data, processedAt: this.now() },
-      });
+      await this.repository.recordJob(id, data, this.now());
     } catch {
       console.warn(`Falha ao registrar o resultado do PrintJob ${id}.`);
     }
+  }
+
+  private async loadKitchenTicket(orderId: bigint): Promise<Buffer> {
+    const order = await this.repository.findOrder(orderId);
+    if (order.status === "CANCELLED") {
+      throw new AppError("Pedido cancelado antes da impressão.", 409);
+    }
+
+    const { table } = order.attendance;
+    const tableNumber = String(table.number).padStart(2, "0");
+    const settings = await this.repository.findSettings();
+    return buildKitchenTicket({
+      orderId: order.id.toString(),
+      orderLabel: order.dailyNumber,
+      tableLabel: table.name ? `${tableNumber} (${table.name})` : tableNumber,
+      observation: order.notes,
+      printedAt: formatDateTime(
+        order.createdAt,
+        settings?.timezone ?? "America/Sao_Paulo",
+      ),
+      items: order.items.map((item) => ({
+        name: item.product.name,
+        category: item.product.category?.name,
+        quantity: item.quantity,
+        notes: item.notes,
+      })),
+    });
   }
 
   private async loadBill(
     attendanceId: bigint,
     { serviceFeeWaived = false }: PrintBillOptions,
   ): Promise<BillData> {
-    const attendance = await this.prismaClient.attendance.findUnique({
-      where: { id: attendanceId },
-      include: {
-        table: { select: { number: true, name: true } },
-        payments: { where: { status: "PAID" }, orderBy: { id: "asc" } },
-        orders: {
-          where: { status: { not: "CANCELLED" } },
-          orderBy: { id: "asc" },
-          include: {
-            items: {
-              orderBy: { id: "asc" },
-              include: { product: { select: { name: true } } },
-            },
-          },
-        },
-      },
-    });
+    const attendance = await this.repository.findAttendance(attendanceId);
     if (!attendance) throw new AppError("Atendimento não encontrado.", 404);
     if (attendance.status === "CANCELLED") {
       throw new AppError("Atendimento cancelado não tem conta.", 409);
@@ -180,9 +180,7 @@ export class PrintService {
       throw new AppError("Não há itens na conta para imprimir.", 409);
     }
 
-    const settings = await this.prismaClient.restaurantSettings.findUnique({
-      where: { id: 1 },
-    });
+    const settings = await this.repository.findSettings();
 
     const isClosed = attendance.status === "CLOSED";
     let serviceFeeCents: number;

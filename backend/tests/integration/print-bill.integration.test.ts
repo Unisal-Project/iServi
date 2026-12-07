@@ -1,16 +1,19 @@
 import assert from "node:assert/strict";
 import net from "node:net";
+import { EventEmitter, once } from "node:events";
 import { test, before, after, beforeEach, afterEach } from "node:test";
 import type { FastifyInstance } from "fastify";
 
 // O env é lido na importação do app: a "impressora" precisa existir antes.
 const received: Buffer[] = [];
+const printerEvents = new EventEmitter();
 const printer = net.createServer((socket) => {
   const chunks: Buffer[] = [];
   socket.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
   socket.on("error", () => undefined);
   socket.on("end", () => {
     received.push(Buffer.concat(chunks));
+    printerEvents.emit("ticket");
     socket.end();
   });
 });
@@ -75,6 +78,13 @@ beforeEach(async () => {
     assert.equal(response.statusCode, 201, response.body);
     attendanceId = BigInt(response.json().attendanceId);
   }
+  // Os pedidos por QR geram duas comandas antes de testar a impressão da conta.
+  const signal = AbortSignal.timeout(5000);
+  while (received.length < 2) await once(printerEvents, "ticket", { signal });
+  assert.equal(received.length, 2);
+  for (const ticket of received)
+    assert.match(ticket.toString("latin1"), /Pedido #/);
+  received.length = 0;
 });
 
 afterEach(async () => {

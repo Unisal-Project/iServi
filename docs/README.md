@@ -1,6 +1,6 @@
-# Documentação do MesaFlow
+# Documentação do iServi
 
-Comece pelo [README da raiz](../README.md) para instalar e executar o projeto.
+Consulte a [entrada do portal](index.md) para navegar nos guias internos e o [README da raiz](../README.md) para instalar o projeto.
 
 ## Arquitetura e domínio
 
@@ -20,7 +20,7 @@ Comece pelo [README da raiz](../README.md) para instalar e executar o projeto.
 ## Execução e contribuição
 
 - [Desenvolvimento local](deployment/development.md) — ambiente, containers e acesso pelo celular.
-- [Impressão de comanda e conta](deployment/impressao.md) — ESP32, ponte Java e variáveis `PRINTER_*`.
+- [Impressão de comanda e conta](deployment/impressao.md) — ESP32, ponte USB com CUPS e variáveis `PRINTER_*`.
 - [Testes e CI](testing/integration-tests.md) — suítes, banco isolado, cobertura e workflow.
 - [Homologação](deployment/staging.md) — Cloudflare Tunnel, QR Code e ativação de Web Push.
 - [Produção](deployment/production.md) — proxy, backups, atualização de banco, imagens e HTTPS.

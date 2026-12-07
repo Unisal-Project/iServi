@@ -1,6 +1,6 @@
 import net from "node:net";
 
-import { AppError } from "../../shared/errors/app-errors.js";
+import { AppError } from "../../../shared/errors/app-errors.js";
 
 export interface PrinterTarget {
   host: string;

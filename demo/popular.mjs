@@ -5,10 +5,11 @@
 // O histórico é criado agora e depois "datado" no passado via SQL.
 //
 // Uso: node demo/popular.mjs   (API_URL e DB_CONTAINER opcionais)
+import bcrypt from "bcrypt";
 import { execFileSync } from "node:child_process";
 
 const API = process.env.API_URL ?? "http://localhost:3333/api/v1";
-const DB_CONTAINER = process.env.DB_CONTAINER ?? "iservi-teste-db";
+const DB_CONTAINER = process.env.DB_CONTAINER ?? "iservi-demo-database-1";
 const DAYS = Number(process.env.DAYS ?? 30);
 
 // Aleatório com semente fixa: o mesmo comando gera os mesmos dados.
@@ -42,15 +43,22 @@ function sql(statements) {
       "exec",
       "-i",
       DB_CONTAINER,
-      "mariadb",
-      "-uroot",
-      "-proot",
-      "orderflow",
-      "-N",
+      "sh", "-c",
+      'MYSQL_PWD="$MARIADB_PASSWORD" exec mariadb -u"$MARIADB_USER" "$MARIADB_DATABASE" -N',
     ],
     { input: statements, encoding: "utf8" },
   );
 }
+
+const password = process.env.DEMO_ADMIN_PASSWORD;
+if (!password || password.length < 12) {
+  throw new Error("Defina DEMO_ADMIN_PASSWORD com pelo menos 12 caracteres.");
+}
+const credentials = { email: "admin@example.invalid", password };
+const hash = await bcrypt.hash(password, 12);
+// Em execuções seguintes, preserve a senha já cadastrada.
+sql(`INSERT IGNORE INTO users (name, email, password_hash, role)
+     VALUES ('Admin Demo', 'admin@example.invalid', '${hash}', 'ADMIN');`);
 
 const already = Number(sql("SELECT COUNT(*) FROM attendances;").trim());
 if (already > 0) {
@@ -63,7 +71,7 @@ if (already > 0) {
 token = (
   await call("/auth/login", {
     method: "POST",
-    body: { email: "admin@admin.com", password: "1234" },
+    body: credentials,
   })
 ).accessToken;
 
@@ -281,7 +289,7 @@ await call(`/tables/by-token/teste-mesa-8/call-waiter`, {
 token = (
   await call("/auth/login", {
     method: "POST",
-    body: { email: "admin@admin.com", password: "1234" },
+    body: credentials,
   })
 ).accessToken;
 // Mesa 3 pede a conta; um pedido de hoje é cancelado.

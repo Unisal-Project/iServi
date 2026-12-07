@@ -1,6 +1,7 @@
 name: iServi CI
 
 on:
+  workflow_call:
   push:
     branches:
       - develop
@@ -85,6 +86,22 @@ jobs:
       - name: Validar Compose de testes
         run: docker compose --env-file .env -p iservi-test -f docker-compose.test.yml config --quiet
 
+      - name: Validar perfis de infraestrutura com valores de teste
+        env:
+          DEV_MARIADB_ROOT_PASSWORD: local-test
+          DEV_MARIADB_PASSWORD: local-test
+          DEV_DATABASE_URL: mysql://orderflow:local-test@database:3306/orderflow
+          JWT_SECRET: local-test
+          STAGING_MARIADB_ROOT_PASSWORD: local-test
+          STAGING_MARIADB_PASSWORD: local-test
+          STAGING_DATABASE_URL: mysql://iservi:local-test@database:3306/iservi
+          STAGING_JWT_SECRET: local-test
+        run: |
+          docker compose --env-file .env.example config --quiet
+          docker compose --env-file .env.example -f docker-compose.production.yml config --quiet
+          docker compose --env-file .env.example -f docker-compose.production.yml -f docker-compose.staging.yml --profile tunnel config --quiet
+          docker compose --env-file .env.example -f demo/docker-compose.demo.yml config --quiet
+
       - name: Inicializar banco de testes
         run: npm run db:test:up
 
@@ -115,6 +132,9 @@ jobs:
           cache: npm
 
       # Produção (o que roda no servidor): qualquer vulnerabilidade moderada ou acima bloqueia.
+      - name: Verificar arquivos públicos
+        run: python3 tools/release/validate.py source
+
       - name: Auditar dependências de produção
         run: npm audit --omit=dev --audit-level=moderate
 

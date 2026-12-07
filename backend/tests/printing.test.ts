@@ -2,17 +2,36 @@ import assert from "node:assert/strict";
 import net from "node:net";
 import { test } from "node:test";
 import Fastify from "fastify";
+import type { PrismaConnector } from "../src/database/prisma.js";
+import type { PrinterTransport } from "../src/modules/printing/transport/printer-transport.js";
 import { errorHandler } from "../src/shared/errors/error-handler.js";
 
 const { EscPosBuilder, sanitizeText, wrapText } =
-  await import("../src/modules/printing/escpos.js");
+  await import("../src/modules/printing/tickets/escpos.js");
 const { buildBillTicket, formatMoney } =
-  await import("../src/modules/printing/bill-ticket.js");
+  await import("../src/modules/printing/tickets/bill-ticket.js");
 const { TcpPrinterTransport } =
-  await import("../src/modules/printing/printer-transport.js");
+  await import("../src/modules/printing/transport/printer-transport.js");
 const { PrintService } =
   await import("../src/modules/printing/print.service.js");
 const { printRoutes } = await import("../src/modules/printing/print.routes.js");
+
+const { PrismaPrintRepository } =
+  await import("../src/modules/printing/repositories/prisma-print.repository.js");
+
+function createTestService(options: {
+  prismaClient: typeof PrismaConnector;
+  transport: PrinterTransport | null;
+  columns?: number;
+  now?: () => Date;
+}) {
+  return new PrintService(
+    new PrismaPrintRepository(options.prismaClient),
+    options.transport,
+    options.columns ?? COLUMNS,
+    options.now,
+  );
+}
 
 const COLUMNS = 48;
 const decode = (buffer: Buffer) => buffer.toString("latin1");
@@ -118,13 +137,13 @@ test("bill ticket starts with reset, ends with a cut and keeps accents in Latin-
   }
 });
 
-test("bill ticket displays MesaFlow when the restaurant name is missing or uses the former brand", () => {
-  for (const restaurantName of [null, "", " IServi "]) {
+test("bill ticket displays iServi when the restaurant name is missing or uses the former brand", () => {
+  for (const restaurantName of [null, "", " MesaFlow "]) {
     const text = decode(
       buildBillTicket(sampleBill({ restaurantName }), COLUMNS),
     );
-    assert.match(text, /MesaFlow/);
-    assert.doesNotMatch(text, /iservi/i);
+    assert.match(text, /iServi/);
+    assert.doesNotMatch(text, /mesaflow/i);
   }
 });
 
@@ -318,10 +337,96 @@ function makePrisma(overrides: { attendance?: any; settings?: any } = {}) {
   return { client, jobs };
 }
 
+for (const printerOffline of [false, true]) {
+  test(`a new order is sent once and records ${printerOffline ? "FAILED" : "SENT"}`, async () => {
+    let attempts = 0;
+    const updates: unknown[] = [];
+    const tickets: Buffer[] = [];
+    const offline = new Error("Ponte desligada");
+    const now = new Date("2026-12-02T19:00:00Z");
+    const prismaClient = {
+      printJob: {
+        findFirst: async ({ where }: { where: object }) => {
+          assert.deepEqual(where, {
+            orderId: 21n,
+            type: "ORDER",
+            status: "PENDING",
+            attempts: 0,
+          });
+          return { id: 8n };
+        },
+        updateMany: async ({
+          where,
+        }: {
+          where: { id: bigint; attempts: number };
+        }) => {
+          assert.equal(where.id, 8n);
+          if (where.attempts !== attempts) return { count: 0 };
+          attempts += 1;
+          return { count: 1 };
+        },
+        update: async ({ data }: { data: unknown }) => {
+          updates.push(data);
+        },
+      },
+      order: {
+        findUniqueOrThrow: async () => ({
+          id: 21n,
+          dailyNumber: 3,
+          status: "PENDING",
+          notes: "Levar junto",
+          createdAt: now,
+          attendance: { table: { number: 4, name: "Varanda" } },
+          items: [
+            {
+              quantity: 2,
+              notes: "Sem gelo",
+              product: { name: "Água", category: { name: "Bebidas" } },
+            },
+          ],
+        }),
+      },
+      restaurantSettings: {
+        findUnique: async () => ({ timezone: "America/Sao_Paulo" }),
+      },
+    };
+    const options = {
+      prismaClient: prismaClient as unknown as typeof PrismaConnector,
+      transport: {
+        send: async (ticket: Buffer) => {
+          tickets.push(ticket);
+          if (printerOffline) throw offline;
+        },
+      },
+      now: () => now,
+    };
+    const results = await Promise.allSettled([
+      createTestService(options).printOrder(21n),
+      createTestService(options).printOrder(21n),
+    ]);
+
+    assert.equal(attempts, 1);
+    assert.equal(tickets.length, 1);
+    assert.match(decode(tickets[0]), /Pedido #3\nMesa: 04 \(Varanda\)/);
+    assert.match(decode(tickets[0]), /2x Água\n   obs: Sem gelo/);
+    assert.match(decode(tickets[0]), /Bebidas: 2/);
+    assert.match(decode(tickets[0]), /Obs geral: Levar junto/);
+    assert.deepEqual(updates, [
+      printerOffline
+        ? { status: "FAILED", processedAt: now, lastError: offline.message }
+        : { status: "SENT", processedAt: now },
+    ]);
+    assert.deepEqual(
+      results.filter((result) => result.status === "rejected"),
+      printerOffline ? [{ status: "rejected", reason: offline }] : [],
+    );
+  });
+}
+
 test("printBill merges equal items, applies the fee and records a SENT job", async () => {
   const { client, jobs } = makePrisma();
   const sent: Buffer[] = [];
-  const service = new PrintService({
+  const service = createTestService({
     prismaClient: client,
     transport: { send: async (data) => void sent.push(data) },
     columns: COLUMNS,
@@ -341,7 +446,7 @@ test("printBill merges equal items, applies the fee and records a SENT job", asy
 test("printBill honours serviceFeeWaived on an open account", async () => {
   const { client } = makePrisma();
   const sent: Buffer[] = [];
-  const service = new PrintService({
+  const service = createTestService({
     prismaClient: client,
     transport: { send: async (data) => void sent.push(data) },
   });
@@ -376,7 +481,7 @@ test("printBill on a closed account prints the stored fee and payments", async (
     },
   });
   const sent: Buffer[] = [];
-  const service = new PrintService({
+  const service = createTestService({
     prismaClient: client,
     transport: { send: async (data) => void sent.push(data) },
   });
@@ -390,7 +495,7 @@ test("printBill on a closed account prints the stored fee and payments", async (
 
 test("printBill marks the job FAILED and rethrows when the printer is unreachable", async () => {
   const { client, jobs } = makePrisma();
-  const service = new PrintService({
+  const service = createTestService({
     prismaClient: client,
     transport: {
       send: async () => {
@@ -405,7 +510,7 @@ test("printBill marks the job FAILED and rethrows when the printer is unreachabl
 
 test("printBill validates configuration, existence and content", async () => {
   await assert.rejects(
-    new PrintService({
+    createTestService({
       prismaClient: makePrisma().client,
       transport: null,
     }).printBill(1n),
@@ -413,14 +518,14 @@ test("printBill validates configuration, existence and content", async () => {
   );
   const transport = { send: async () => undefined };
   await assert.rejects(
-    new PrintService({
+    createTestService({
       prismaClient: makePrisma({ attendance: null }).client,
       transport,
     }).printBill(1n),
     (error: any) => error.statusCode === 404,
   );
   await assert.rejects(
-    new PrintService({
+    createTestService({
       prismaClient: makePrisma({
         attendance: {
           id: 1n,
@@ -435,7 +540,7 @@ test("printBill validates configuration, existence and content", async () => {
     (error: any) => error.statusCode === 409,
   );
   await assert.rejects(
-    new PrintService({
+    createTestService({
       prismaClient: makePrisma({
         attendance: {
           id: 1n,
@@ -457,7 +562,7 @@ test("concurrent bills are sent one at a time, in order", async () => {
   const { client } = makePrisma();
   const log: string[] = [];
   let active = 0;
-  const service = new PrintService({
+  const service = createTestService({
     prismaClient: client,
     transport: {
       send: async () => {
@@ -483,7 +588,7 @@ test("print-bill route validates the id and answers with the job", async () => {
   const app = Fastify();
   app.setErrorHandler(errorHandler);
   await app.register(printRoutes, {
-    service: new PrintService({
+    service: createTestService({
       prismaClient: client,
       transport: { send: async (data) => void sent.push(data) },
     }),
@@ -536,13 +641,13 @@ test("a failure while recording the job never changes the print outcome", async 
   const warn = console.warn;
   console.warn = () => undefined;
   try {
-    const sent = new PrintService({
+    const sent = createTestService({
       prismaClient: client,
       transport: { send: async () => undefined },
     });
     assert.deepEqual(await sent.printBill(42n), { jobId: "1", status: "SENT" });
 
-    const failing = new PrintService({
+    const failing = createTestService({
       prismaClient: client,
       transport: {
         send: async () => {

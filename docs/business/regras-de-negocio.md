@@ -1,8 +1,8 @@
-# MesaFlow — Regras de Negócio e Contexto do Projeto
+# iServi — Regras de Negócio e Contexto do Projeto
 
 ## 1. Objetivo
 
-O MesaFlow é um sistema de gerenciamento de pedidos, comandas, mesas, produtos, estoque, pagamentos e impressão de pedidos para estabelecimentos.
+O iServi é um sistema de gerenciamento de pedidos, comandas, mesas, produtos, estoque, pagamentos e impressão de pedidos para estabelecimentos.
 
 Este documento deve ser usado como referência por desenvolvedores e agentes de IA antes de criar ou alterar funcionalidades do projeto.
 
@@ -12,7 +12,7 @@ A implementação deve preservar as regras descritas aqui, salvo quando houver d
 
 ## 2. Como interpretar esta referência
 
-Este documento reúne as regras da V1. Consulte a [arquitetura](../architecture/overview.md) para a estrutura técnica e [divergências](divergencias.md) para diferenças entre regras, contratos e implementação que precisam de decisão da equipe.
+Este documento reúne as regras da V1. Consulte a [arquitetura](../architecture/overview.md) para a estrutura técnica.
 
 ## 3. Perfis de acesso
 
@@ -139,7 +139,7 @@ Limitação conhecida: trocar "Controlar estoque" com pedidos abertos não recon
 
 ### Fotos
 
-Um produto aceita até três fotos. A primeira é a capa e as demais aparecem na galeria do detalhe no cardápio. O painel permite trocar a capa e remover fotos. Consulte [publicação de imagens](../deployment/production.md#fotos-e-miniaturas-após-o-deploy) para formatos, limites e miniaturas.
+Um produto aceita até três fotos. A primeira é a capa e as demais aparecem na galeria do detalhe no cardápio. O painel permite trocar a capa e remover fotos. Consulte [publicação de imagens](../deployment/production.md#fotos-e-miniaturas-apos-o-deploy) para formatos, limites e miniaturas.
 
 ### Estoque zero
 
@@ -371,7 +371,7 @@ Esses recursos ficam fora do escopo inicial.
 
 ## 14. Cancelamento pelo cliente
 
-Regra definida para o cliente: cancelar somente até 5 minutos após a criação. **Divergência em aberto:** a API atual não registra uma rota pública de cancelamento de pedido. Consulte [divergências](divergencias.md).
+Regra definida para o cliente: cancelar somente até 5 minutos após a criação. **Divergência em aberto:** a API atual não registra uma rota pública de cancelamento de pedido.
 
 Regra:
 
@@ -489,7 +489,7 @@ PAID
 CANCELLED
 ```
 
-O contrato de confirmação integral registra método nulo. A diferença entre esse caminho e o fechamento discriminado está em [divergências](divergencias.md).
+O contrato de confirmação integral registra método nulo. O fechamento discriminado exige as formas de pagamento.
 
 Um atendimento pode possuir mais de um pagamento.
 
@@ -595,7 +595,7 @@ Regra dos relatórios:
 
 ## 23. Impressão e ESP32
 
-A criação de pedidos e a solicitação de conta geram trabalhos persistidos de impressão. O painel também envia impressão manual à ponte HTTP externa. O consumidor automático e o firmware ESP32 são desenho previsto, sem implementação confirmada neste repositório. Veja [a arquitetura](../architecture/overview.md#fronteiras-externas).
+A criação de pedidos e a solicitação de conta geram trabalhos persistidos de impressão. O painel também envia impressão manual à ponte HTTP externa. O backend envia a comanda automática via TCP após criar o pedido. A ponte USB e o firmware ESP32 estão disponíveis no repositório. Veja [a arquitetura](../architecture/overview.md#fronteiras-externas).
 
 Tabela:
 
@@ -743,7 +743,7 @@ Isso preserva auditoria e relatórios.
 
 ## 27. Modelo persistido
 
-A [visão de arquitetura](../architecture/overview.md#persistência) aponta para os schemas atuais. Mesa, atendimento, pedido, item, movimento de estoque, pagamento e impressão formam a trilha operacional. Catálogo, usuários, chamados, configurações, numeração diária e inscrições completam o modelo.
+A [visão de arquitetura](../architecture/overview.md#persistencia) aponta para os schemas atuais. Mesa, atendimento, pedido, item, movimento de estoque, pagamento e impressão formam a trilha operacional. Catálogo, usuários, chamados, configurações, numeração diária e inscrições completam o modelo.
 
 ## 28. Relacionamentos principais
 
@@ -796,6 +796,6 @@ QR da mesa → boas-vindas e cardápio → criação de pedido e débito de esto
 
 ## 32. Fonte de verdade
 
-Este documento representa as regras de negócio definidas para a primeira versão do MesaFlow.
+Este documento representa as regras de negócio definidas para a primeira versão do iServi.
 
 Em caso de divergência entre implementação gerada automaticamente e este documento, a implementação deve ser revisada de acordo com estas regras, salvo quando uma mudança posterior de requisito tiver sido explicitamente aprovada.

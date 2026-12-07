@@ -1,8 +1,4 @@
--- Dados SÓ PARA TESTE LOCAL. Login: admin@admin.com / 1234
-INSERT INTO users (name, email, password_hash, role)
-VALUES ('Admin Teste', 'admin@admin.com', '$2b$12$aeHW2d6zOCMcgwuS4iWB0uNWW3yfirMNimsnrRD8m06YDYulw/7Jy', 'ADMIN')
-ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), active = TRUE;
-
+-- Dados exclusivos do ambiente de demonstração.
 UPDATE restaurant_settings
 SET name = 'Bar do Zé (teste)', address = 'Rua das Flores, 10 - Centro',
     contact = '(11) 99999-0000', opening_hours = 'Ter a Dom, 11h às 23h',

@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "MesaFlow",
-  "short_name": "MesaFlow",
-  "description": "MesaFlow: cardápio digital e gestão de pedidos para restaurantes.",
+  "name": "iServi",
+  "short_name": "iServi",
+  "description": "iServi: cardápio digital e gestão de pedidos para restaurantes.",
   "lang": "pt-BR",
   "start_url": "/cardapio",
   "scope": "/",

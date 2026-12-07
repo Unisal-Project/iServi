@@ -15,7 +15,7 @@ self.addEventListener("push", (event) => {
     payload = {};
   }
 
-  const title = payload.title || "MesaFlow";
+  const title = payload.title || "iServi";
 
   const options = {
     body: payload.body || "Você recebeu uma nova notificação.",

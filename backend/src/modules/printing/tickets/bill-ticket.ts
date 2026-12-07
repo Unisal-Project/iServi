@@ -1,4 +1,4 @@
-import { displayRestaurantName } from "../../shared/utils/restaurant-name.js";
+import { displayRestaurantName } from "../../../shared/utils/restaurant-name.js";
 import { EscPosBuilder } from "./escpos.js";
 
 export interface BillLine {

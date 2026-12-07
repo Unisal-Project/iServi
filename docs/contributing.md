@@ -1,6 +1,8 @@
 # Contribuição e GitFlow
 
-A política registrada pela equipe usa `main` para versões estáveis e `develop` para integração. O [workflow do CI](../.github/workflows/ci.yml) valida pushes e pull requests nessas branches. Consulte os [testes](testing/integration-tests.md) antes de integrar e as [regras de negócio](business/regras-de-negocio.md) antes de propor alterações de domínio.
+Somente colaboradores autorizados podem contribuir para o iServi.
+
+A política registrada pela equipe usa `main` para versões estáveis e `develop` para integração. O [workflow do CI](https://github.com/Unisal-Project/iServi/blob/main/.github/workflows/ci.yml) valida pushes e pull requests nessas branches. Consulte os [testes](testing/integration-tests.md) antes de integrar e as [regras de negócio](business/regras-de-negocio.md) antes de propor alterações de domínio.
 
 ## Preparação e branches
 
@@ -17,8 +19,8 @@ Evite desenvolvimento direto em `main` ou `develop`. Use nomes curtos, como `fea
 ## Ciclo de trabalho
 
 1. Atualize a base e crie a branch com `git flow feature start <nome>`, `git flow release start <versao>` ou `git flow hotfix start <nome>`.
-2. Faça commits, valide a mudança e integre conforme o fluxo aprovado no repositório. No fluxo local original, use `git flow feature finish <nome>`, `git flow release finish <versao>` ou `git flow hotfix finish <nome>`.
-3. Publique a base integrada conforme as permissões do remoto. Release e hotfix também publicam a tag correspondente. Remova a feature remota após confirmar a integração e alinhar com quem colaborou nela.
+2. Faça commits pequenos, valide a mudança e abra um pull request para a base indicada. Integre correções de release e hotfix também em develop.
+3. Antes de enviar uma tag, confira o [procedimento de release](project/release.md). A publicação definitiva exige revisão do rascunho.
 
 ## Commits
 
@@ -29,3 +31,20 @@ feat(api): adicionar endpoint de autenticação
 fix(auth): corrigir validação de usuário
 docs: atualizar instruções de desenvolvimento
 ```
+
+## Revisão e documentação
+
+Siga o [guia de contribuição](https://github.com/Unisal-Project/iServi/blob/main/CONTRIBUTING.md) para issues, revisão e critérios de conclusão. Execute as suítes e atualize a documentação dos contratos alterados.
+
+Na raiz, com Python 3.14:
+
+```bash
+python3 -m venv .venv-docs
+source .venv-docs/bin/activate
+pip install -r requirements-docs.txt
+zensical build --clean
+python tools/release/validate.py site
+zensical serve
+```
+
+O comando de prévia informa o endereço local. O workflow valida o portal interno. A proposta para os futuros guias públicos está em [Separação da documentação](project/separacao.md).

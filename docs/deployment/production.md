@@ -1,4 +1,4 @@
-# Publicação do MesaFlow
+# Publicação do iServi
 
 O Compose de produção usa Nginx como única entrada HTTP. Ele entrega o React compilado em `/`, encaminha `/api/v1/` e `/uploads/` para o Fastify pelo nome interno `backend:3333`, e mantém MariaDB sem porta publicada.
 
@@ -15,7 +15,7 @@ Para teste local, use `PRODUCTION_FRONTEND_URL=http://localhost` e acesse `http:
 
 ## Valkey (limite de tentativas de login)
 
-O Compose injeta `PRODUCTION_VALKEY_URL` como `VALKEY_URL`, com padrão `redis://valkey:6379`. O serviço fica na rede interna e não publica porta. Consulte os [limites de autenticação](../backend/authentication.md#limites-de-autenticação) para chaves, janelas e fallback.
+O Compose injeta `PRODUCTION_VALKEY_URL` como `VALKEY_URL`, com padrão `redis://valkey:6379`. O serviço fica na rede interna e não publica porta. Consulte os [limites de autenticação](../backend/authentication.md#limites-operacionais) para chaves, janelas e fallback.
 
 ## Como o proxy funciona
 
@@ -25,11 +25,11 @@ O Compose de desenvolvimento continua disponível com `docker compose up`. Nele 
 
 ## Antes de abrir na internet
 
-A configuração atual escuta HTTP na porta 80. Configure domínio, certificado TLS e redirecionamento HTTPS antes de publicar. As rotas de `/api/v1` exigem JWT por padrão pelo hook registrado em [app.ts](../../backend/src/app.ts). Consulte a [política da API](../backend/authentication.md) para as exceções. Nginx impede acesso direto à porta `3333`, mas qualquer pessoa pode chamar os caminhos de API publicados pelo proxy. Faça backup regular do volume MariaDB e do volume de uploads.
+A configuração atual escuta HTTP na porta 80. Configure domínio, certificado TLS e redirecionamento HTTPS antes de publicar. As rotas de `/api/v1` exigem JWT por padrão pelo hook registrado em [app.ts](https://github.com/Unisal-Project/iServi/blob/main/backend/src/app.ts). Consulte a [política da API](../backend/authentication.md) para as exceções. Nginx impede acesso direto à porta `3333`, mas qualquer pessoa pode chamar os caminhos de API publicados pelo proxy. Faça backup regular do volume MariaDB e do volume de uploads.
 
 ## Atualização de banco existente
 
-Em instalação nova, o [schema inicial](../../iservi_schema_v1.sql) cria o modelo operacional. Para Web Push, aplique também o incremental indicado na seção própria. Em volume existente, o Compose de produção não reaplica automaticamente o schema. Revise os [incrementais](../../backend/prisma/sql), faça backup e aplique os necessários antes de iniciar a versão nova. O script abaixo interrompe a publicação ao primeiro erro e pressupõe que o banco já está disponível.
+Em instalação nova, o [schema inicial](https://github.com/Unisal-Project/iServi/blob/main/iservi_schema_v1.sql) cria o modelo operacional. Para Web Push, aplique também o incremental indicado na seção própria. Em volume existente, o Compose de produção não reaplica automaticamente o schema. Revise os [incrementais](https://github.com/Unisal-Project/iServi/tree/main/backend/prisma/sql), faça backup e aplique os necessários antes de iniciar a versão nova. O script abaixo interrompe a publicação ao primeiro erro e pressupõe que o banco já está disponível.
 
 ```bash
 DC="docker compose --env-file .env -f docker-compose.production.yml"
@@ -95,7 +95,7 @@ Em bancos existentes, aplique `user-platform-role.sql` antes de publicar o backe
 
 ## Web Push
 
-Em produção, o Compose repassa `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`. Antes de habilitá-las, aplique [push-subscriptions.sql](../../backend/prisma/sql/push-subscriptions.sql), inclusive em instalação nova. Com o banco disponível, use a mesma variável `DC` definida na atualização:
+Em produção, o Compose repassa `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`. Antes de habilitá-las, aplique [push-subscriptions.sql](https://github.com/Unisal-Project/iServi/blob/main/backend/prisma/sql/push-subscriptions.sql), inclusive em instalação nova. Com o banco disponível, use a mesma variável `DC` definida na atualização:
 
 ```bash
 $DC exec -T database sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mariadb -uroot "$MARIADB_DATABASE"' < backend/prisma/sql/push-subscriptions.sql

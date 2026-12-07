@@ -1,4 +1,4 @@
-# Design System MesaFlow
+# Design System iServi
 
 Na aplicação `frontend/`, a entrada global é `styles/main.scss`, importada uma vez em `src/main.tsx`, antes de `App`.
 Os estilos de páginas e notificações permanecem próximos de seus componentes.
@@ -86,5 +86,3 @@ seletor de tema, persistência ou API.
 Estados operacionais não derivam das cores institucionais. Ao criar um tema, valide
 os pares de contraste; mudar uma cor de marca não garante contraste automaticamente.
 Para modais em portais, o escopo do tema deverá incluir também o destino do portal.
-
-O [registro da migração](../archive/scss-migration-2026-10-22.md) preserva o mapeamento de arquivos e a validação da época.

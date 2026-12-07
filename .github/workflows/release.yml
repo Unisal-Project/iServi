@@ -1,0 +1,63 @@
+name: Prepare draft release
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    if: github.repository == 'Unisal-Project/iServi' && github.event.repository.visibility == 'private'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Validate stable SemVer, manifests and main ancestry
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          node --input-type=commonjs <<'JS'
+          const assert = require('node:assert/strict');
+          const {version} = require('./package.json');
+          const lock = require('./package-lock.json');
+          assert.equal(process.env.GITHUB_REF_NAME, 'v' + version);
+          assert.equal(require('./package.json').private, true);
+          assert.equal(require('./package.json').license, 'UNLICENSED');
+          assert.equal(lock.packages[''].license, 'UNLICENSED');
+          assert.equal(lock.version, version);
+          assert.equal(lock.packages[''].version, version);
+          JS
+
+  quality:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  docs:
+    needs: version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/build-docs
+
+  draft:
+    needs: [quality, docs]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare notes
+        run: python3 tools/release/notes.py "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+      - name: Create draft for human review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = private
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft --title "iServi $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md"

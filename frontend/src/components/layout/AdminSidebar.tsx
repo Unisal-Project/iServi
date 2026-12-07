@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { classNames } from "@/utils/classNames";
 import { canAccessAdminSection, roleLabels } from "@/routers/admin-access";
 import { getSession, signOut } from "@/services/auth.service";
-import mesaFlowLogo from "@/assets/logotipo/logo-mesaflow.png";
+import iServiLogo from "@/assets/logotipo/logo_alternativo-2.png";
 import { assetUrl } from "@/api/client";
 import {
   LayoutDashboard,
@@ -61,7 +61,7 @@ type AdminSidebarProps = {
   userRole?: string;
 };
 export function AdminSidebar({
-  brand = "MesaFlow",
+  brand = "iServi",
   brandSubtitle = "Administrativo",
   navigationLabel,
   showAvatar = false,
@@ -74,7 +74,7 @@ export function AdminSidebar({
   userRole,
 }: AdminSidebarProps) {
   const user = getSession()?.user;
-  const profileImage = avatarSrc ?? assetUrl(user?.avatarUrl) ?? mesaFlowLogo;
+  const profileImage = avatarSrc ?? assetUrl(user?.avatarUrl) ?? iServiLogo;
   userName ??= user?.name ?? "Usuário";
   userRole ??= user ? roleLabels[user.role] : "Funcionário";
   const [menuOpen, setMenuOpen] = useState(false);
@@ -169,7 +169,7 @@ export function AdminSidebar({
       </button>
       <div className="admin-brand">
         <div className="admin-brand-image">
-          {brandImage ?? <img src={mesaFlowLogo} alt="" />}
+          {brandImage ?? <img src={iServiLogo} alt="" />}
         </div>
         <div className="admin-brand-text">
           <strong>{brand}</strong>
@@ -241,7 +241,7 @@ export function AdminSidebar({
           {showAvatar && (
             <span className="admin-profile-avatar" aria-hidden="true">
               <img src={profileImage} alt="" onError={(event) => {
-                if (event.currentTarget.getAttribute("src") !== mesaFlowLogo) event.currentTarget.src = mesaFlowLogo;
+                if (event.currentTarget.getAttribute("src") !== iServiLogo) event.currentTarget.src = iServiLogo;
               }} />
             </span>
           )}

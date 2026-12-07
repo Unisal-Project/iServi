@@ -21,16 +21,27 @@ import { registerUserRoutes } from "./modules/users/user.router.js";
 import { registerSettingsRoutes } from "./modules/settings/settings.routes.js";
 import { requireApiAuthentication } from "./shared/api-access.js";
 import { printRoutes } from "./modules/printing/print.routes.js";
+import { makePrintService } from "./modules/printing/print.factory.js";
 import { notificationsRoutes } from "./modules/notifications/notifications.routes.js";
 
 export async function buildApp(logger = true) {
   const app = fastify({ logger, trustProxy: true });
+  const printService = makePrintService();
+  const onOrderCreated = (orderId: bigint) => {
+    void printService.printOrder(orderId).catch((err) => {
+      app.log.error(
+        { err, orderId: orderId.toString() },
+        "Falha ao imprimir comanda automática",
+      );
+    });
+  };
 
   await mkdir(uploadsRootDirectory, { recursive: true });
 
   // Plugins
   if (process.env.NODE_ENV !== "production") {
-    app.register(swaggerPlugin);
+    // O coletor OpenAPI precisa observar as rotas registradas na raiz.
+    await swaggerPlugin(app);
   }
 
   app.register(fastifyJwt, {
@@ -70,12 +81,12 @@ export async function buildApp(logger = true) {
       await instance.register(registerProductRoutes);
       await instance.register(registerAuthRoutes);
       await instance.register(registerUserRoutes);
-      await instance.register(orderRoutes);
+      await instance.register(orderRoutes, { onOrderCreated });
       await instance.register(attendanceRoutes);
-      await instance.register(tableRoutes);
+      await instance.register(tableRoutes, { onOrderCreated });
       await instance.register(paymentRoutes);
       await instance.register(paymentConfirmationRoutes);
-      await instance.register(printRoutes);
+      await instance.register(printRoutes, { service: printService });
       await instance.register(notificationsRoutes);
       await instance.register(reportRoutes);
       await instance.register(registerSettingsRoutes);

@@ -1,5 +1,5 @@
 // =====================================================================
-//  MesaFlow | Backend --TCP 9100--> ESP32 --UART/RS232--> Epson TM-T20
+//  iServi | Backend --TCP 9100--> ESP32 --UART/RS232--> Epson TM-T20
 //
 //  O ESP32 é um servidor TCP "raw": tudo que o backend enviar (comandos
 //  ESC/POS já em Latin-1) é repassado, byte a byte, à impressora.
@@ -95,7 +95,7 @@ void imprimirTeste() {
   const uint8_t corte[] = {0x1D, 0x56, 0x42, 0x00};
   impressora.write(reset, sizeof(reset));
   impressora.write(latin1, sizeof(latin1));
-  impressora.print("MesaFlow - teste do ESP32\n");
+  impressora.print("iServi - teste do ESP32\n");
   // "Acentuacao: ç ã é" em Latin-1.
   const uint8_t acentos[] = {'A', 'c', 'e', 'n', 't', 'o', ':', ' ', 0xE7, ' ', 0xE3, ' ', 0xE9, '\n'};
   impressora.write(acentos, sizeof(acentos));
