@@ -1,10 +1,36 @@
 # Desenvolvimento local
 
-O arquivo privado `.env` da raiz é compartilhado pelo backend, Prisma, Vite e Compose. Use o [.env.example](../../.env.example) como modelo. As chaves `DEV_*` configuram o Compose. `DATABASE_URL` e `VALKEY_URL` são usadas quando o backend roda no host. O frontend usa `VITE_API_URL` e `VITE_PRINT_URL` do mesmo arquivo. Reinicie o processo ou recrie o container após alterar as variáveis que ele recebe.
+O arquivo privado `.env` da raiz é compartilhado pelo backend, Prisma, Vite e Compose. Use o [.env.example](https://github.com/Unisal-Project/iServi/blob/main/.env.example) como modelo. As chaves `DEV_*` configuram o Compose. `DATABASE_URL` e `VALKEY_URL` são usadas quando o backend roda no host. O frontend usa `VITE_API_URL` e `VITE_PRINT_URL` do mesmo arquivo. Reinicie o processo ou recrie o container após alterar as variáveis que ele recebe.
+
+## Pré-requisitos e primeira execução
+
+Use Git e Docker com Compose. Para desenvolvimento no host, use Node.js 22 e npm. No diretório raiz de um novo clone:
+
+```bash
+cp -n .env.example .env
+chmod 600 .env
+```
+
+No `.env` privado de uma instalação nova, preencha:
+
+| Variável | Como obter o valor |
+| --- | --- |
+| `DEV_MARIADB_ROOT_PASSWORD` e `DEV_MARIADB_PASSWORD` | Gere cada senha separadamente com `openssl rand -hex 32`. |
+| `DATABASE_URL` | Use `mysql://orderflow:<senha>@127.0.0.1:3307/orderflow` com a senha do usuário. |
+| `DEV_DATABASE_URL` | Use a mesma senha em `mysql://orderflow:<senha>@database:3306/orderflow`. |
+| `JWT_SECRET` | Gere um segredo independente com `openssl rand -base64 48`. |
+
+As senhas hexadecimais podem entrar diretamente nas URLs. Para outras senhas, codifique caracteres reservados. Em um banco existente, mantenha os valores cadastrados. Inicie os serviços:
+
+```bash
+docker compose up --build
+```
+
+Abra `http://localhost:5173`. Em instalações novas, um operador autorizado deve realizar o [provisionamento inicial de acesso](../backend/authentication.md#provisionamento-seguro). Para desenvolver sem Dockerizar os processos da aplicação, siga a sequência abaixo.
 
 ## Containers ou processos no host
 
-Para iniciar todos os containers, siga a [instalação na raiz](../../README.md). O Compose usa o banco de desenvolvimento `orderflow`. O MariaDB importa o [schema SQL inicial](../../iservi_schema_v1.sql) em volumes novos e o serviço `database-init` reaplica o SQL em volumes existentes durante a inicialização.
+Para iniciar todos os containers, siga a [instalação na raiz](https://github.com/Unisal-Project/iServi/blob/main/README.md). O Compose usa o banco de desenvolvimento `orderflow`. O MariaDB importa o [schema SQL inicial](https://github.com/Unisal-Project/iServi/blob/main/iservi_schema_v1.sql) em volumes novos e o serviço `database-init` reaplica o SQL em volumes existentes durante a inicialização.
 
 Para rodar Node e Vite no host, comece com o ambiente configurado e execute:
 

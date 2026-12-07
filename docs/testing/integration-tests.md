@@ -13,7 +13,7 @@ Os comandos são executados na raiz. O executor do frontend limpa `VITE_API_URL`
 
 ## Isolamento de ambientes
 
-O MesaFlow possui configurações Docker, destinadas a diferentes ambientes:
+O iServi possui configurações Docker, destinadas a diferentes ambientes:
 
 | Arquivo | Ambiente |
 |---|---|
@@ -34,7 +34,7 @@ O ambiente de testes possui um banco de dados exclusivo, evitando alterações n
 
 Os dados armazenados no ambiente de testes são descartados ao encerrar o container.
 O Compose lê `TEST_MARIADB_ROOT_PASSWORD` e `TEST_MARIADB_PASSWORD` do
-`.env` da raiz. O [executor](../../backend/tests/helpers/integration-env.mjs) monta a URL com usuário, host, porta e banco fixos. Ele usa somente a senha de testes e configura `RUN_TABLES_DB_TESTS=1` e `RUN_WAITER_DB_TESTS=1` para os cenários optativos. A [proteção de banco](../../backend/tests/integration/helpers/database.ts) impede operação contra uma URL fora do banco isolado. Os testes unitários recebem uma URL
+`.env` da raiz. O [executor](https://github.com/Unisal-Project/iServi/blob/main/backend/tests/helpers/integration-env.mjs) monta a URL com usuário, host, porta e banco fixos. Ele usa somente a senha de testes e configura `RUN_TABLES_DB_TESTS=1` e `RUN_WAITER_DB_TESTS=1` para os cenários optativos. A [proteção de banco](https://github.com/Unisal-Project/iServi/blob/main/backend/tests/integration/helpers/database.ts) impede operação contra uma URL fora do banco isolado. Os testes unitários recebem uma URL
 inoperante e deixam os casos de MariaDB para `npm run test:integration`.
 
 ## Estrutura dos testes
@@ -232,7 +232,7 @@ O job de integração é responsável por:
 6. Exibir os logs do banco em caso de falha.
 7. Encerrar o ambiente de testes.
 
-O [workflow](../../.github/workflows/ci.yml) é acionado em pushes e pull requests em `develop` e `main`. Jobs separados validam build, lint e testes convencionais e auditam dependências de produção e desenvolvimento.
+O [workflow](https://github.com/Unisal-Project/iServi/blob/main/.github/workflows/ci.yml) é acionado em pushes e pull requests em `develop` e `main`. Jobs separados validam build, lint e testes convencionais e auditam dependências de produção e desenvolvimento.
 
 ## Boas práticas
 

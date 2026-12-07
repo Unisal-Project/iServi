@@ -1,6 +1,6 @@
 # Autenticação e permissões da API
 
-A API usa o prefixo `/api/v1`. O [hook global](../../backend/src/shared/api-access.ts) autentica requisições protegidas e autoriza por método e rota. Rotas protegidas novas precisam entrar na política para serem acessíveis. Um token ausente, inválido ou revogado resulta em 401. Uma sessão válida sem a permissão necessária resulta em 403.
+A API usa o prefixo `/api/v1`. O [hook global](https://github.com/Unisal-Project/iServi/blob/main/backend/src/shared/api-access.ts) autentica requisições protegidas e autoriza por método e rota. Rotas protegidas novas precisam entrar na política para serem acessíveis. Um token ausente, inválido ou revogado resulta em 401. Uma sessão válida sem a permissão necessária resulta em 403.
 
 ## Matriz de acesso
 
@@ -24,7 +24,7 @@ O cliente continua sem conta própria. Saúde, login, leitura de catálogo e inf
 ## Sessão
 
 - `POST /auth/login` valida e-mail e senha com bcrypt e devolve `user` e `accessToken`, com validade de oito horas. Envie o token em `Authorization: Bearer <accessToken>`.
-- [authenticate.ts](../../backend/src/shared/authenticate.ts) confere assinatura, usuário ativo e versão `tv`, e usa o papel atual do banco. Mudança de papel, desativação, senha nova e logout invalidam as sessões anteriores. Tokens antigos sem `tv` são lidos como versão zero.
+- [authenticate.ts](https://github.com/Unisal-Project/iServi/blob/main/backend/src/shared/authenticate.ts) confere assinatura, usuário ativo e versão `tv`, e usa o papel atual do banco. Mudança de papel, desativação, senha nova e logout invalidam as sessões anteriores. Tokens antigos sem `tv` são lidos como versão zero.
 - `PATCH /auth/me`, `PATCH /auth/password` e `POST /auth/me/avatar` cuidam do perfil próprio. A recuperação pública de senha é informativa. A troca de senha autenticada exige a senha atual.
 - `POST /auth/register` exige `PLATFORM_ADMIN` e cria `EMPLOYEE`. O painel de usuários mantém a sessão do operador ao cadastrar a conta. O hash de senha fica fora das respostas.
 
@@ -38,7 +38,7 @@ A Nupify tem exclusividade sobre `GET /users`, `GET /users/:id`, `PATCH /users/:
 
 ## Provisionamento seguro
 
-Aplique a [migração de perfil](../../backend/prisma/sql/user-platform-role.sql) ao banco existente e gere o Prisma Client antes de implantar o backend atualizado. O SQL só amplia o enum. Nenhuma conta é promovida automaticamente.
+Aplique a [migração de perfil](https://github.com/Unisal-Project/iServi/blob/main/backend/prisma/sql/user-platform-role.sql) ao banco existente e gere o Prisma Client antes de implantar o backend atualizado. O SQL só amplia o enum. Nenhuma conta é promovida automaticamente.
 
 Um operador autorizado, com acesso administrativo ao banco, deve provisionar uma conta dedicada com e-mail individual, credencial forte e hash bcrypt, usando o perfil `PLATFORM_ADMIN` diretamente no banco. Gere, armazene e entregue a credencial por canal privado. Caso seja necessário atribuir o perfil a uma conta dedicada já existente, confirme sua identidade e incremente `token_version` na mesma atualização para revogar sessões prévias. Depois de provisionada, a Nupify pode cadastrar um funcionário e atribuir a ele o papel ADMIN. Os DTOs públicos e administrativos não aceitam o perfil Nupify em cadastro ou mudança de papel.
 
@@ -46,4 +46,4 @@ Um operador autorizado, com acesso administrativo ao banco, deve provisionar uma
 
 O modelo tem um restaurante por instalação. Usuários e registros operacionais não têm chave de estabelecimento no schema, então o RBAC segmenta funções da mesma instalação. Uma implantação para vários restaurantes precisa de instâncias e bancos isolados ou de um projeto explícito de multiestabelecimento.
 
-O [limitador](../../backend/src/modules/auth/auth-rate-limit.ts) usa Valkey quando disponível e memória por processo como fallback. Antes do bcrypt, login limita a 30 tentativas por minuto por IP e a cinco por 15 minutos por combinação de IP e e-mail. Login bem-sucedido limpa o contador da combinação. Cadastro, perfil, senha e avatar usam cinco requisições por minuto por IP e rota, com a chave `mf:v1:ratelimit:<rota>:<ip>`.
+O [limitador](https://github.com/Unisal-Project/iServi/blob/main/backend/src/modules/auth/auth-rate-limit.ts) usa Valkey quando disponível e memória por processo como fallback. Antes do bcrypt, login limita a 30 tentativas por minuto por IP e a cinco por 15 minutos por combinação de IP e e-mail. Login bem-sucedido limpa o contador da combinação. Cadastro, perfil, senha e avatar usam cinco requisições por minuto por IP e rota, com a chave `mf:v1:ratelimit:<rota>:<ip>`.

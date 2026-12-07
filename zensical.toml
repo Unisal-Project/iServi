@@ -1,0 +1,59 @@
+[project]
+site_name = "iServi"
+site_description = "Gestão inteligente para estabelecimentos gastronômicos."
+site_url = "https://iservi.invalid/"
+site_dir = "site"
+repo_url = "https://github.com/Unisal-Project/iServi"
+repo_name = "Unisal-Project/iServi"
+copyright = "iServi · Software proprietário · Documentação interna"
+extra_css = ["assets/iservi.css"]
+exclude_docs = """
+/archive/
+/README.md
+/business/divergencias.md
+/superpowers/
+/maestri-briefing-*.md
+"""
+nav = [
+  { "Início" = "index.md" },
+  { "Primeiros passos" = [{ "Instalação e configuração" = "deployment/development.md" }] },
+  { "Guias de utilização" = [{ "Cliente e equipe" = "guides/operacao.md" }, { "Mesas e atendimentos" = "business/mesas-e-atendimentos.md" }] },
+  { "Arquitetura" = [{ "Serviços e dados" = "architecture/overview.md" }, { "Autorização" = "backend/authentication.md" }, { "Regras de negócio" = "business/regras-de-negocio.md" }] },
+  { "Desenvolvimento" = [{ "API REST" = "backend/api.md" }, { "Rotas do frontend" = "frontend/routing.md" }, { "Design system" = "frontend/design-system.md" }, { "Componentes" = "frontend/components.md" }, { "Testes e CI" = "testing/integration-tests.md" }, { "Contribuição e GitFlow" = "contributing.md" }] },
+  { "Infraestrutura" = [{ "Staging e Cloudflare" = "deployment/staging.md" }, { "Produção e backup" = "deployment/production.md" }, { "Impressão e ESP32" = "deployment/impressao.md" }] },
+  { "Projeto" = [{ "Separação da documentação" = "project/separacao.md" }, { "Histórico e releases" = "project/release.md" }, { "Changelog" = "project/changelog.md" }, { "Segurança" = "project/security.md" }] },
+]
+
+[project.theme]
+logo = "assets/iservi.png"
+favicon = "assets/favicon.png"
+language = "pt-BR"
+features = ["content.code.copy", "navigation.sections", "navigation.footer", "navigation.top", "search.highlight", "toc.follow"]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Usar tema escuro"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Usar tema claro"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight = {}
+pymdownx.inlinehilite = {}
+pymdownx.snippets.check_paths = true
+pymdownx.snippets.base_path = ["."]
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
