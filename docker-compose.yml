@@ -72,6 +72,8 @@ services:
       PRINTER_PORT: ${PRINTER_PORT:-9100}
       PRINTER_TIMEOUT_MS: ${PRINTER_TIMEOUT_MS:-5000}
       PRINTER_COLUMNS: ${PRINTER_COLUMNS:-48}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "3333:3333"
     volumes:

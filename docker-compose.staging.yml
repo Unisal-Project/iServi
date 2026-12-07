@@ -12,6 +12,10 @@ services:
       - ./backend/prisma/sql/push-subscriptions.sql:/docker-entrypoint-initdb.d/002-push-subscriptions.sql:ro,Z
 
   backend:
+    build:
+      network: host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       DATABASE_URL: ${STAGING_DATABASE_URL:?Defina STAGING_DATABASE_URL}
       JWT_SECRET: ${STAGING_JWT_SECRET:?Defina STAGING_JWT_SECRET}

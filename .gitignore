@@ -89,3 +89,12 @@ hardware/**/config.h
 
 # Saída da impressora simulada do demo
 demo/out/
+
+# Documentação, segredos locais e backups de operação
+/.venv-docs/
+/site/
+/.cache/
+.aws/
+backup-*.sql
+*.pem
+*.key

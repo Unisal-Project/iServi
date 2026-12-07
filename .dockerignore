@@ -8,3 +8,12 @@ node_modules
 **/dist
 **/uploads
 docs
+
+.venv-docs
+site
+.cache
+.aws
+**/*.pem
+**/*.key
+**/config.h
+backup-*.sql
