@@ -1,0 +1,13 @@
+name: Build documentation
+description: Build and verify the iServi portal using the pinned toolchain
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.14'
+    - shell: bash
+      run: |
+        python -m pip install -r requirements-docs.txt
+        zensical build --clean
+        python tools/release/validate.py site
