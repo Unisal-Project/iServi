@@ -6,13 +6,18 @@ import {
   findOrdersByAttendanceIdController,
 } from "./order.controller.js";
 
-export async function orderRoutes(app: FastifyInstance) {
+export async function orderRoutes(
+  app: FastifyInstance,
+  options: { onOrderCreated?: (orderId: bigint) => void } = {},
+) {
   app.get(
     "/attendances/:attendanceId/orders",
     findOrdersByAttendanceIdController,
   );
 
-  app.post("/orders", createOrderController);
+  app.post("/orders", (request, reply) =>
+    createOrderController(request, reply, options.onOrderCreated),
+  );
 
-  await adminOrderRoutes(app);
+  await adminOrderRoutes(app, options);
 }

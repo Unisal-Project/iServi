@@ -12,10 +12,12 @@ const orderService = makeOrderService();
 export async function createOrderController(
   request: FastifyRequest,
   reply: FastifyReply,
+  onOrderCreated?: (orderId: bigint) => void,
 ) {
   const data = createOrderSchema.parse(request.body);
 
   const result = await orderService.createOrder(data);
+  onOrderCreated?.(result.order.id);
 
   return reply.status(201).send(
     serializeBigInt({

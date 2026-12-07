@@ -8,9 +8,14 @@ import { QrOrderService } from "./qr-order.service.js";
 const tableService = makeTableService();
 
 const tableController = new TableController(tableService);
-const qrOrderController = new QrOrderController(new QrOrderService());
-
-export function tableRoutes(app: FastifyInstance) {
+export function tableRoutes(
+  app: FastifyInstance,
+  options: { onOrderCreated?: (orderId: bigint) => void } = {},
+) {
+  const qrOrderController = new QrOrderController(
+    new QrOrderService(),
+    options.onOrderCreated,
+  );
   waiterCallRoutes(app);
   app.get("/tables/by-token/:token", (request, reply) =>
     tableController.getTableByToken(request, reply),

@@ -112,7 +112,10 @@ export function actorFrom(request: FastifyRequest): Actor {
 
 export async function adminOrderRoutes(
   app: FastifyInstance,
-  options: { repository?: PrismaAdminOrderRepository } = {},
+  options: {
+    repository?: PrismaAdminOrderRepository;
+    onOrderCreated?: (orderId: bigint) => void;
+  } = {},
 ) {
   const repository = options.repository ?? new PrismaAdminOrderRepository();
 
@@ -146,6 +149,7 @@ export async function adminOrderRoutes(
       notes,
       actorFrom(request),
     );
+    options.onOrderCreated?.(order.id);
     return reply.status(201).send(presentAdminOrder(order));
   });
 

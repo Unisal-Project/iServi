@@ -141,6 +141,7 @@ test("QR account request closes ordering and creates one bill print job", async 
 });
 
 test("QR order endpoint validates the customer and returns the created order", async () => {
+  const ordersToPrint: bigint[] = [];
   const service = {
     submit: async (token: string, data: any) => ({
       attendanceId: "12",
@@ -154,7 +155,9 @@ test("QR order endpoint validates the customer and returns the created order", a
   const app = Fastify();
   app.setErrorHandler(errorHandler);
   await app.register(fastifyJwt, { secret: "qr-ordering-test-secret" });
-  const controller = new QrOrderController(service as any);
+  const controller = new QrOrderController(service as any, (orderId) => {
+    ordersToPrint.push(orderId);
+  });
   app.post("/tables/by-token/:token/orders", (request, reply) =>
     controller.submit(request, reply),
   );
@@ -184,6 +187,7 @@ test("QR order endpoint validates the customer and returns the created order", a
       payload: { items: [] },
     });
     assert.equal(malformed.statusCode, 400);
+    assert.deepEqual(ordersToPrint, [21n]);
     const tooMany = await app.inject({
       method: "POST",
       url: "/tables/by-token/table-token/orders",

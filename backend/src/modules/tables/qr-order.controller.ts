@@ -5,7 +5,10 @@ import { qrOrderSchema, qrTokenParamSchema } from "./dto/qr-order.dto.js";
 import { QrOrderService } from "./qr-order.service.js";
 
 export class QrOrderController {
-  constructor(private readonly service: QrOrderService) {}
+  constructor(
+    private readonly service: QrOrderService,
+    private readonly onOrderCreated?: (orderId: bigint) => void,
+  ) {}
 
   async submit(request: FastifyRequest, reply: FastifyReply) {
     const { token } = qrTokenParamSchema.parse(request.params);
@@ -15,6 +18,7 @@ export class QrOrderController {
     reply.header("Cache-Control", "no-store");
 
     const order = await this.service.submit(token, data);
+    this.onOrderCreated?.(BigInt(order.order.id));
     return reply.status(201).send({
       ...order,
       paymentSession: issuePaymentSession(request.server, order.attendanceId),
