@@ -1,4 +1,4 @@
-# Frontend do MesaFlow
+# Frontend do iServi
 
 Aplicação React para o painel e para o cliente. O Vite usa este diretório como raiz da aplicação e lê o ambiente na raiz do monorepo. O painel filtra navegação e rotas pelo perfil autenticado. O funcionário usa Mesas e Pedidos, e o suporte Nupify fica sem dashboard e relatórios financeiros.
 

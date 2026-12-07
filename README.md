@@ -1,36 +1,72 @@
-# MesaFlow
+<div align="center">
 
-Sistema de atendimento por mesa para restaurantes. Clientes consultam o cardápio, fazem pedidos e solicitam a conta pelo QR Code da mesa. A equipe opera mesas, pedidos e pagamentos no painel. Administradores do restaurante gerenciam catálogo, estoque e promoções e acompanham vendas. O perfil Nupify presta suporte com acesso operacional e administrativo sem indicadores financeiros.
+[Português](README.md) · [English](README.en.md)
 
-- **Frontend** com React, React Router, TypeScript, Vite e Sass.
-- **Backend** com Fastify, TypeScript, Zod e Prisma.
-- **Dados e execução** com MariaDB, Valkey e Docker Compose. A publicação usa Nginx.
+<img src="frontend/src/assets/logotipo/logo_principal.png" alt="iServi" width="144">
 
-## Começar
+# iServi
 
-Para executar tudo em containers, instale Docker com Compose. Para desenvolvimento no host e testes, use Node.js 22 e npm. Git é usado para obter o repositório. Os comandos abaixo partem da raiz.
+**Gestão inteligente para estabelecimentos gastronômicos.**
+
+![React](https://img.shields.io/badge/React-19-087EA4?style=flat-square&logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white) ![Fastify](https://img.shields.io/badge/Fastify-5-242424?style=flat-square&logo=fastify&logoColor=white) ![MariaDB](https://img.shields.io/badge/MariaDB-11.4-244A3C?style=flat-square&logo=mariadb&logoColor=white)
+
+[![CI](https://img.shields.io/github/actions/workflow/status/Unisal-Project/iServi/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Unisal-Project/iServi/actions/workflows/ci.yml) [![Docs](https://img.shields.io/github/actions/workflow/status/Unisal-Project/iServi/docs.yml?branch=main&style=flat-square&label=docs)](https://github.com/Unisal-Project/iServi/actions/workflows/docs.yml)
+
+<!-- After the first published release, enable the following badge.
+[![Release](https://img.shields.io/github/v/release/Unisal-Project/iServi?style=flat-square)](https://github.com/Unisal-Project/iServi/releases)
+-->
+
+</div>
+
+O iServi é um produto da **Nupify Company** para conectar cardápio, salão, cozinha e caixa. Cada instalação atende um estabelecimento, do primeiro pedido da mesa ao fechamento da conta.
+
+📚 **Documentação da equipe** · [Consultar o portal interno](docs/index.md).
+
+## Funcionalidades
+
+- Cardápio por QR Code com fotos, observações e pedidos vinculados à mesa.
+- Chamados de garçom, consumo, fechamento e confirmação de pagamento com Web Push opcional.
+- Painel por perfil para mesas, pedidos, catálogo, estoque, promoções e relatórios de vendas.
+- Impressão térmica da comanda e da conta por rede, ESP32 ou ponte USB com CUPS. [ESP32 / CUPS](docs/deployment/impressao.md)
+
+## Arquitetura e stack
+
+```mermaid
+flowchart LR
+  React --> Nginx --> Fastify --> Prisma --> MariaDB
+  Fastify --> Valkey
+```
+
+Em produção, Nginx serve a SPA em React, TypeScript e Sass e encaminha a API Fastify. Prisma acessa MariaDB, Valkey limita tentativas de autenticação e JWT identifica sessões da equipe. [Architecture](docs/architecture/overview.md)
+
+## Pré-requisitos e instalação rápida
+
+Instale Git e Docker com Compose. Para executar no host ou rodar testes, use Node.js 22 e npm. Na raiz do clone, prepare o ambiente local e suba os serviços.
 
 ```bash
 cp -n .env.example .env
 chmod 600 .env
+```
+
+Preencha as senhas do banco de desenvolvimento, as URLs de conexão e o segredo JWT conforme a [tabela de configuração](docs/deployment/development.md). Em seguida, suba os serviços.
+
+```bash
 docker compose up --build
 ```
 
-Abra `http://localhost:5173`. A API atende em `http://localhost:3333/api/v1`. Se já houver um volume MariaDB, mantenha as credenciais cadastradas. Consulte [desenvolvimento local](docs/deployment/development.md) para executar no host, configurar o acesso pelo celular ou atualizar o backend em Docker.
+Abra o frontend em `http://localhost:5173`. Use os valores de desenvolvimento somente no ambiente local. Para executar com recarga no host ou configurar acesso pelo celular, consulte o [guia local](docs/deployment/development.md). [Staging](docs/deployment/staging.md) · [Produção](docs/deployment/production.md)
 
-## Comandos principais
+## Comandos e qualidade
 
-| Comando | Uso |
+| Comando | Finalidade |
 | --- | --- |
-| `npm run setup` | Instala as dependências do monorepo e gera o Prisma Client |
-| `npm run dev` | Inicia frontend e backend no host com o banco já disponível |
-| `npm run build` | Compila os dois módulos |
-| `npm run lint` | Verifica o frontend com Oxlint |
-| `npm run lint:backend` | Verifica a tipagem dos testes e a formatação do backend |
-| `npm test` | Executa as suítes convencionais de backend e frontend |
-| `npm run ponte` | Inicia a ponte da impressora térmica (veja abaixo) |
+| `npm run setup` | Instalar dependências e gerar Prisma Client |
+| `npm run dev` | Executar frontend e backend no host após preparar o banco |
+| `npm run lint` / `npm run lint:backend` | Verificar lint, tipos e formatação |
+| `npm test` / `npm run build` | Executar suítes e compilar a aplicação |
+| `npm run ponte` | Iniciar a ponte de impressão |
 
-Para integração com MariaDB, execute após o setup:
+A integração usa o banco isolado `127.0.0.1:3308/iservi_test`:
 
 ```bash
 npm run db:test:up
@@ -38,28 +74,18 @@ npm run test:integration
 npm run db:test:down
 ```
 
-O [guia de testes](docs/testing/integration-tests.md) descreve o banco isolado e o CI. Para arquitetura, regras de negócio, permissões e publicação, consulte o [índice da documentação](docs/README.md).
+## Roadmap
 
-## Impressora térmica
+Para a v1.0.0, as prioridades são concluir a rotação de credenciais, validar a instalação em homologação e revisar a primeira Draft Release. [Changelog](CHANGELOG.md) · [Releases](https://github.com/Unisal-Project/iServi/releases)
 
-O painel imprime a **comanda** da cozinha (botão **Imprimir** do pedido) e a **conta** do cliente (botão **Imprimir conta**) em uma Epson TM-T20 ou compatível.
+## Contribuição e desenvolvedores
 
-| O quê | Onde configurar |
-| --- | --- |
-| Destino da conta | `.env` → `PRINTER_HOST` e `PRINTER_PORT` (padrão `9100`) |
-| Largura do papel | `.env` → `PRINTER_COLUMNS` (`48` = 80 mm, `32` = 58 mm) |
-| Destino da comanda | `.env` → `VITE_PRINT_URL` (vazio = IP do painel, porta `9101`) |
-| Impressora usada pela ponte | `PRINTER_NAME` ao rodar `npm run ponte` (veja com `lpstat -p`) |
-| Wi-Fi, pinos e baud do ESP32 | `hardware/esp32-impressora/config.h` (copie do `config.h.example`) |
+A equipe usa GitFlow, Conventional Commits e revisão de pull requests. A lista de contribuidores e o histórico preservam a autoria de cada mudança. [Contributing](CONTRIBUTING.md) · [Desenvolvedores](https://github.com/Unisal-Project/iServi/graphs/contributors) · [Security](SECURITY.md)
 
-**Impressora USB no computador.** Com a impressora instalada no CUPS, inicie a ponte e deixe o terminal aberto:
+O histórico do Git registra contribuições de Pedro Fonseca Martins, Luis Filippe Reis Nogueira, Pedro Monteiro e analycecorreaga.
 
-```bash
-PRINTER_NAME=TM-T20 npm run ponte
-```
+## Histórico acadêmico e licença
 
-Com o backend em Docker no mesmo computador, use `PRINTER_HOST=host.docker.internal` e abra o painel pelo IP da máquina (por exemplo, `http://192.168.0.13:5173`), igual ao `FRONTEND_URL`.
+O sistema nasceu durante o Projeto Integrador IV. A identidade MesaFlow foi usada temporariamente na apresentação acadêmica. O produto retomou o nome iServi. O iServi é software proprietário. O acesso ao código não concede autorização geral de uso, cópia ou distribuição. Somente colaboradores autorizados podem contribuir. A publicação de guias para clientes não abre o código-fonte.
 
-**Impressora ligada a um ESP32.** Grave o firmware de [hardware/esp32-impressora](hardware/esp32-impressora/) e use o IP do ESP32 em `PRINTER_HOST`. Nesse modo só a conta sai pelo ESP32: a comanda continua precisando da ponte.
-
-Sem `PRINTER_HOST`, o botão **Imprimir conta** responde que a impressora não está configurada. Detalhes, testes e o ambiente de demonstração (`admin@admin.com` / `1234`) estão em [impressão de comanda e conta](docs/deployment/impressao.md).
+A titularidade patrimonial aguarda confirmação documental antes da comercialização. [Minuta de direitos autorais](LICENSE.MD) · [Avisos de terceiros](THIRD_PARTY_NOTICES.md)
