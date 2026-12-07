@@ -4,7 +4,8 @@ Mudanças relevantes seguem [Keep a Changelog](https://keepachangelog.com/pt-BR/
 
 ## [Unreleased]
 
-Mudanças posteriores ao escopo da primeira versão serão registradas aqui.
+- Portal técnico público com Zensical e GitHub Pages.
+- Validação manual de tags existentes e preparação de releases públicas sob autorização.
 
 ## [1.0.0] — Em preparação
 

@@ -1,15 +1,14 @@
-# Projeto e distribuição
+# Preparar uma release
 
-O iServi nasceu no Projeto Integrador IV. MesaFlow foi o nome temporário usado na apresentação acadêmica. O produto segue como iServi, da Nupify Company. A autoria dos desenvolvedores está registrada no histórico do Git. O software é proprietário. A formalização dos direitos patrimoniais e os termos para oferta SaaS aguardam revisão.
+O workflow **Prepare draft release** aceita tags estáveis no formato `vMAJOR.MINOR.PATCH` do repositório `Unisal-Project/iServi`. A tag precisa apontar para um commit presente no histórico de main e corresponder à versão dos manifestos.
 
-Os [milestones acadêmicos](https://github.com/Unisal-Project/iServi/milestones) registram frentes de hardware e comunicação, testes e estabilização e entrega final. O histórico de releases oficiais é acompanhado separadamente no GitHub.
+## Validar a tag v1.0.0 existente
 
-## Roadmap de publicação
+1. Com o workflow atualizado em main, abra **Actions → Prepare draft release → Run workflow**.
+2. Selecione a branch **main** e informe **v1.0.0** no campo **tag**. Pela CLI, use `gh workflow run release.yml --repo Unisal-Project/iServi --ref main -f tag=v1.0.0`.
+3. Acompanhe os jobs de versão, qualidade e documentação. Todos usam o commit da tag. Para v1.0.0, isso inclui a configuração histórica do Zensical. O site público é compilado separadamente a partir de main.
+4. Em **Releases**, abra o rascunho. A automação preserva qualquer release existente da mesma tag, inclusive rascunhos. Confira o changelog, a data, os créditos, as condições de distribuição e a confirmação da rotação das credenciais antes de autorizar a publicação.
 
-1. Confirmar a formalização dos direitos, aprovar o aviso de direitos autorais e os termos de distribuição, conferir avisos de terceiros e registrar a aprovação.
-2. Confirmar a rotação das credenciais, o canal privado de segurança e os testes com hardware, QR, PWA e notificações em homologação HTTPS.
-3. Revisar o changelog e o commit aprovado em main. Conferir a versão nos manifestos e no Swagger. Confirmar que apenas colaboradores autorizados têm acesso ao repositório privado e revisar permissões para gerenciar releases e tags.
-4. Após autorização, a tag estável correspondente ao manifesto aciona a validação no repositório privado do projeto. A CI e a compilação do portal interno devem passar para que o workflow crie uma Draft Release com as notas da versão.
-5. Revisar as notas, a data do changelog, a tag e o público com acesso. O GitHub oferece arquivos do código da tag mesmo sem anexos adicionais. Registrar a decisão do responsável e, somente após aprovação, usar **Publish release** manualmente no repositório privado.
+A tag v1.0.0 preserva a árvore anterior à revisão pública do portal. Ao revisar o rascunho, confira também o conteúdo do arquivo-fonte dessa tag, inclusive os guias de operação presentes na versão original. O changelog da tag descreve a política de distribuição em vigor quando ela foi criada. Atualize a redação das notas no rascunho conforme a autorização de distribuição.
 
-O workflow não envia builds, imagens ou o portal como anexos. A entrega comercial a clientes depende da definição de um canal autorizado e dos respectivos termos. Para os futuros guias públicos, consulte a [proposta de separação](separacao.md).
+A publicação exige a ação manual **Publish release** de um responsável autorizado. O GitHub disponibiliza os arquivos de código-fonte da tag. A automação não envia builds ou anexos. [Direitos autorais](https://github.com/Unisal-Project/iServi/blob/main/LICENSE.MD) · [Avisos de terceiros](https://github.com/Unisal-Project/iServi/blob/main/THIRD_PARTY_NOTICES.md)

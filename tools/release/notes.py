@@ -20,7 +20,7 @@ Use Docker com Compose para compilar os serviços a partir do código da tag.
 Para desenvolvimento no host, use Node.js 22 e npm. Em ambientes existentes,
 faça backup do MariaDB e dos uploads e revise os incrementais SQL antes de atualizar.
 A impressão requer um dispositivo compatível e conectividade com o backend.
-Consulte o guia interno de produção para a versão aprovada.
 
-[Guia de produção](https://github.com/Unisal-Project/iServi/blob/vVERSION/docs/deployment/production.md)
-""".replace("vVERSION", f"v{version}"))
+Software proprietário. O uso e a distribuição dependem de autorização específica.
+[Documentação oficial](https://unisal-project.github.io/iServi/)
+""")

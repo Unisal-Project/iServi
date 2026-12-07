@@ -36,12 +36,6 @@ No `GET /orders`, a projeção de suporte omite preços históricos, taxa cobrad
 
 A Nupify tem exclusividade sobre `GET /users`, `GET /users/:id`, `PATCH /users/:id`, `DELETE /users/:id` e o cadastro administrativo. Pode editar nome, e-mail, senha, papel e situação de contas do restaurante. A troca de papel aceita `ADMIN` ou `EMPLOYEE`. Contas `PLATFORM_ADMIN` são provisionadas e administradas fora desses endpoints. As restrições financeiras continuam aplicadas à sessão Nupify, embora a gestão de credenciais permita provisionar contas com permissões distintas.
 
-## Provisionamento seguro
-
-Aplique a [migração de perfil](https://github.com/Unisal-Project/iServi/blob/main/backend/prisma/sql/user-platform-role.sql) ao banco existente e gere o Prisma Client antes de implantar o backend atualizado. O SQL só amplia o enum. Nenhuma conta é promovida automaticamente.
-
-Um operador autorizado, com acesso administrativo ao banco, deve provisionar uma conta dedicada com e-mail individual, credencial forte e hash bcrypt, usando o perfil `PLATFORM_ADMIN` diretamente no banco. Gere, armazene e entregue a credencial por canal privado. Caso seja necessário atribuir o perfil a uma conta dedicada já existente, confirme sua identidade e incremente `token_version` na mesma atualização para revogar sessões prévias. Depois de provisionada, a Nupify pode cadastrar um funcionário e atribuir a ele o papel ADMIN. Os DTOs públicos e administrativos não aceitam o perfil Nupify em cadastro ou mudança de papel.
-
 ## Limites operacionais
 
 O modelo tem um restaurante por instalação. Usuários e registros operacionais não têm chave de estabelecimento no schema, então o RBAC segmenta funções da mesma instalação. Uma implantação para vários restaurantes precisa de instâncias e bancos isolados ou de um projeto explícito de multiestabelecimento.

@@ -47,4 +47,4 @@ python tools/release/validate.py site
 zensical serve
 ```
 
-O comando de prévia informa o endereço local. O workflow valida o portal interno. A proposta para os futuros guias públicos está em [Separação da documentação](project/separacao.md).
+O comando de prévia informa o endereço local. O workflow valida os pull requests e publica a documentação aprovada quando a mudança chega à main.

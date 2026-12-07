@@ -20,7 +20,7 @@
 
 iServi is a **Nupify Company** product that connects the menu, dining room, kitchen and checkout. Each installation serves one establishment, from the first table order to the final bill.
 
-📚 **Team documentation** · [Read the internal documentation](docs/index.md).
+📚 [Official documentation](https://unisal-project.github.io/iServi/) · [Architecture](docs/architecture/overview.md) · [Tests and CI](docs/testing/integration-tests.md)
 
 ## Features
 
@@ -54,7 +54,7 @@ Fill in the development database passwords, connection URLs and JWT secret using
 docker compose up --build
 ```
 
-Open the frontend at `http://localhost:5173`. Use development settings only locally. For host live reload or access from a phone, see the [local guide](docs/deployment/development.md). [Staging](docs/deployment/staging.md) · [Production](docs/deployment/production.md)
+Open the frontend at `http://localhost:5173`. Use development settings only locally. For host live reload or access from a phone, see the [local guide](docs/deployment/development.md).
 
 ## Commands and quality checks
 
@@ -74,9 +74,9 @@ npm run test:integration
 npm run db:test:down
 ```
 
-## Roadmap
+## Software engineering
 
-For v1.0.0, the priorities are completing credential rotation, validating a staging installation and reviewing the first draft release. [Changelog](CHANGELOG.md) · [Releases](https://github.com/Unisal-Project/iServi/releases)
+CI checks types, formatting, lint, tests and builds on pull requests. Fastify Inject tests exercise the routes against an isolated MariaDB instance, including concurrent orders, inventory updates and payments. Frontend tests cover rendering and state. Stable tags undergo the same checks and dependency audits before a draft release is created. [Release process](docs/project/release.md)
 
 ## Contributing and developers
 
@@ -86,6 +86,6 @@ Git history includes contributions by Pedro Fonseca Martins, Luis Filippe Reis N
 
 ## Academic history and license
 
-The system originated in Projeto Integrador IV. MesaFlow was a temporary identity for the academic presentation. The product has returned to the iServi name. iServi is proprietary software. Access to the source grants no general permission to use, copy or distribute it. Only authorized collaborators may contribute. Publishing customer guides does not open the source code.
+The system originated in Projeto Integrador IV. MesaFlow was a temporary identity for the academic presentation. The product has returned to the iServi name. iServi is proprietary software. Access to the source grants no general permission to use, copy or distribute it. Only authorized collaborators may contribute. The public repository serves as a developer portfolio and documents the engineering decisions made during Projeto Integrador IV. Public visibility grants no open-source license. Nupify Company may continue commercial development in a separate private repository.
 
 Ownership of the economic rights awaits documentary confirmation before commercialization. [Draft copyright notice](LICENSE.MD) · [Third-party notices](THIRD_PARTY_NOTICES.md)

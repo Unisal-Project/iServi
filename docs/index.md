@@ -4,7 +4,7 @@
 
 **Gestão inteligente para estabelecimentos gastronômicos.**
 
-O iServi nasceu no Projeto Integrador IV e segue em desenvolvimento como software proprietário da linha de produtos da Nupify Company. Este portal atende à equipe autorizada. O acesso ao código não concede autorização geral de uso ou distribuição. Uma futura documentação pública para clientes não abre o código-fonte. Cada instalação atende um estabelecimento. O cliente abre o cardápio pelo QR da mesa. A equipe recebe os pedidos no painel, acompanha o consumo e registra o pagamento ao encerrar o atendimento.
+O iServi nasceu no Projeto Integrador IV e segue em desenvolvimento como software proprietário da linha de produtos da Nupify Company. O portal reúne a arquitetura, os guias de uso e o processo de desenvolvimento da versão pública. Cada instalação atende um estabelecimento. O cliente abre o cardápio pelo QR da mesa. A equipe recebe os pedidos no painel, acompanha o consumo e registra o pagamento ao encerrar o atendimento.
 
 <div class="grid cards" markdown>
 
@@ -20,9 +20,9 @@ O iServi nasceu no Projeto Integrador IV e segue em desenvolvimento como softwar
 
     Consulte contratos, permissões e exemplos antes de integrar um cliente. [API REST](backend/api.md)
 
--   :lucide-server: **Publicar uma instância**
+-   :lucide-server: **Integrar uma impressora**
 
-    Configure o proxy, o banco e os backups. [Infraestrutura de produção](deployment/production.md)
+    Conheça o caminho da comanda até a impressora. [ESP32 e ponte USB](deployment/impressao.md)
 
 </div>
 

@@ -139,7 +139,7 @@ Limitação conhecida: trocar "Controlar estoque" com pedidos abertos não recon
 
 ### Fotos
 
-Um produto aceita até três fotos. A primeira é a capa e as demais aparecem na galeria do detalhe no cardápio. O painel permite trocar a capa e remover fotos. Consulte [publicação de imagens](../deployment/production.md#fotos-e-miniaturas-apos-o-deploy) para formatos, limites e miniaturas.
+Um produto aceita até três fotos. A primeira é a capa e as demais aparecem na galeria do detalhe no cardápio. O painel permite trocar a capa e remover fotos.
 
 ### Estoque zero
 

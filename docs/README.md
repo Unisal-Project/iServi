@@ -1,13 +1,12 @@
 # Documentação do iServi
 
-Consulte a [entrada do portal](index.md) para navegar nos guias internos e o [README da raiz](../README.md) para instalar o projeto.
+Consulte a [entrada do portal](index.md) para navegar nos guias públicos e o [README da raiz](../README.md) para instalar o projeto.
 
 ## Arquitetura e domínio
 
 - [Visão de arquitetura](architecture/overview.md) — componentes, persistência e integrações externas.
 - [Regras de negócio](business/regras-de-negocio.md) — referência central sobre catálogo, estoque, pedidos, atendimento, pagamento e histórico.
 - [Mesas, QR Code e atendimentos](business/mesas-e-atendimentos.md) — contrato das rotas, estados da mesa e validação operacional.
-- [Divergências para revisão](business/divergencias.md) — diferenças entre requisitos, contratos e implementação que precisam de decisão.
 
 ## Frontend e backend
 
@@ -22,12 +21,4 @@ Consulte a [entrada do portal](index.md) para navegar nos guias internos e o [RE
 - [Desenvolvimento local](deployment/development.md) — ambiente, containers e acesso pelo celular.
 - [Impressão de comanda e conta](deployment/impressao.md) — ESP32, ponte USB com CUPS e variáveis `PRINTER_*`.
 - [Testes e CI](testing/integration-tests.md) — suítes, banco isolado, cobertura e workflow.
-- [Homologação](deployment/staging.md) — Cloudflare Tunnel, QR Code e ativação de Web Push.
-- [Produção](deployment/production.md) — proxy, backups, atualização de banco, imagens e HTTPS.
 - [Contribuição e GitFlow](contributing.md) — branches, commits e integração.
-
-## Arquivo histórico
-
-- [Checklist de JWT](archive/jwt-backend-checklist.md) — planejamento anterior à autenticação global.
-- [Migração para Sass](archive/scss-migration-2026-10-22.md) — mapeamento de estilos e validações da migração.
-- [Diagnóstico da rede Docker/npm](archive/docker-npm-network-2026-11-17.md) — evidências e comandos de reprodução de um incidente local.

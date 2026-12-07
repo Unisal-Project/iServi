@@ -1,11 +1,11 @@
 [project]
 site_name = "iServi"
 site_description = "Gestão inteligente para estabelecimentos gastronômicos."
-site_url = "https://iservi.invalid/"
+site_url = "https://unisal-project.github.io/iServi/"
 site_dir = "site"
 repo_url = "https://github.com/Unisal-Project/iServi"
 repo_name = "Unisal-Project/iServi"
-copyright = "iServi · Software proprietário · Documentação interna"
+copyright = "iServi · Software proprietário · Documentação oficial"
 extra_css = ["assets/iservi.css"]
 exclude_docs = """
 /archive/
@@ -20,8 +20,8 @@ nav = [
   { "Guias de utilização" = [{ "Cliente e equipe" = "guides/operacao.md" }, { "Mesas e atendimentos" = "business/mesas-e-atendimentos.md" }] },
   { "Arquitetura" = [{ "Serviços e dados" = "architecture/overview.md" }, { "Autorização" = "backend/authentication.md" }, { "Regras de negócio" = "business/regras-de-negocio.md" }] },
   { "Desenvolvimento" = [{ "API REST" = "backend/api.md" }, { "Rotas do frontend" = "frontend/routing.md" }, { "Design system" = "frontend/design-system.md" }, { "Componentes" = "frontend/components.md" }, { "Testes e CI" = "testing/integration-tests.md" }, { "Contribuição e GitFlow" = "contributing.md" }] },
-  { "Infraestrutura" = [{ "Staging e Cloudflare" = "deployment/staging.md" }, { "Produção e backup" = "deployment/production.md" }, { "Impressão e ESP32" = "deployment/impressao.md" }] },
-  { "Projeto" = [{ "Separação da documentação" = "project/separacao.md" }, { "Histórico e releases" = "project/release.md" }, { "Changelog" = "project/changelog.md" }, { "Segurança" = "project/security.md" }] },
+  { "Infraestrutura" = [{ "Impressão e ESP32" = "deployment/impressao.md" }] },
+  { "Projeto" = [{ "Origem e continuidade" = "project/separacao.md" }, { "Histórico e releases" = "project/release.md" }, { "Changelog" = "project/changelog.md" }, { "Segurança" = "project/security.md" }] },
 ]
 
 [project.theme]
